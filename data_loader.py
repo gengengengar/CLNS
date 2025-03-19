@@ -31,8 +31,26 @@ def load_video_data(video_dir, max_frames):
                 frames.append(frame) #append frames to the list
                 frame_count += 1
             cap.release()
+            print("Number of frames: ", len(frames))
             video_data.append(frames)
     return video_data, frame_rate
+
+
+
+def load_h5_data(h5_file):
+
+    """
+    Load data from h5 file
+    
+    Return: List of data
+    """
+
+    data = []
+    with h5py.File(h5_file, 'r') as f:
+        for key in f.keys():
+            data.append(np.array(f[key]))
+    return data
+
 
 
 """ #test the loader with an AVI file

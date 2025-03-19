@@ -5,7 +5,7 @@ from data_loader import load_video_data
 test_video_dir = './test'
 
 #load the video
-video_data, frame_rate = load_video_data(test_video_dir, max_frames=500)
+video_data, frame_rate = load_video_data(test_video_dir, max_frames=float('inf'))
 print(frame_rate)
 #display the video
 if video_data:

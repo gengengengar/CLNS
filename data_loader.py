@@ -36,22 +36,22 @@ def load_video_data(video_dir, max_frames):
     return video_data, frame_rate
 
 
-
+#load h5 data into dictionary
 def load_h5_data(h5_file):
 
     """
     Load data from h5 file
     
-    Return: List of data
+    Return: Dictionary of data
     """
 
-    data = []
+    data = {}
     with h5py.File(h5_file, 'r') as f:
         for key in f.keys():
-            data.append(np.array(f[key]))
+            data[key] = np.array(f[key])
+    print(f"Type of data inside function: {type(data)}")  # Debugging statement
+
     return data
-
-
 
 """ #test the loader with an AVI file
 test_video_dir = './test'

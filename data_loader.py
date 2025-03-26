@@ -14,24 +14,22 @@ def load_video_data(video_dir, max_frames):
     video_data = []
     frame_rate = None
     for video_file in os.listdir(video_dir):
-        
         if video_file.endswith('.AVI'):
             print("Loading Video: ", video_file)
             video_path = os.path.join(video_dir, video_file)
-            cap = cv2.VideoCapture(video_path) #open up video capture object
+            cap = cv2.VideoCapture(video_path)  # Open video capture object
             frames = []
             frame_count = 0
             frame_rate = cap.get(cv2.CAP_PROP_FPS)
-            while cap.isOpened() and frame_count < max_frames:               #go through frames
+            while cap.isOpened():  # Loop through frames
                 ret, frame = cap.read()
-
-                #until ret=False, aka until next frame can't be read successfully
-                if not ret:                    
+                if not ret:  # Stop if no more frames
                     break
-                frames.append(frame) #append frames to the list
+                if max_frames is not None and frame_count >= max_frames:  # Stop if max_frames is reached
+                    break
+                frames.append(frame)
                 frame_count += 1
             cap.release()
-            print("Number of frames: ", len(frames))
             video_data.append(frames)
     return video_data, frame_rate
 

@@ -4,7 +4,7 @@ import numpy as np  #data transformation
 import cv2          #video processing
 
 
-def load_video_data(video_dir, max_frames):
+def load_video_data(video_dir, max_frames, output_h5_file='./test/video_data.h5'):
     """
     Load video files from directory video_dir
     
@@ -31,7 +31,27 @@ def load_video_data(video_dir, max_frames):
                 frame_count += 1
             cap.release()
             video_data.append(frames)
-    return video_data, frame_rate
+
+
+            print(f"frame rate: ",frame_rate)
+            #turn the video into a numpy array
+            video_data = np.array(video_data)
+            print(f"shape: ",video_data.shape)
+            print(f"removing the color channel")
+            #remove the color channel
+            video_data = np.mean(video_data, axis=-1)
+            print(f"shape: ",video_data.shape)
+            print("chop of the head")
+            video_data = video_data[0]
+            print(f"shape: ",video_data.shape)
+        
+    # Save the video data to an HDF5 file
+    with h5py.File(output_h5_file, 'w') as f:
+        f.create_dataset('video', data=video_data)
+        f.attrs['frame_rate'] = frame_rate  # Save frame rate as an attribute
+
+    print(f"Video data saved to {output_h5_file} with shape {video_data.shape}")
+    return frame_rate
 
 
 #load h5 data into dictionary

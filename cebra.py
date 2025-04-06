@@ -5,26 +5,26 @@ from data_loader import load_video_data
 import cebra.models
 
 #load ca imaging data
-ca_imaging_data = cebra.load_data(file="./test/ID631_20230729_OF.h5", key="mov")
+ca_imaging_data = cebra.load_data(file="/home/jkaatz/data/OF/ID631_20230729_OF.h5", key="mov")
 #reshape to 2D array
 ca_imaging_data = ca_imaging_data.reshape(ca_imaging_data.shape[0], -1)  # Reshape to (:, 250000)
 ca_imaging_data.shape  # (1000, 250000)
 
 #load behavior data
-from data_loader import load_video_data
+#from data_loader import load_video_data
 #path to the video
-test_video_dir = './test'
-frame_rate = load_video_data(test_video_dir, max_frames=500)
-print(frame_rate)
+#test_video_dir = './test'
+#frame_rate = load_video_data(test_video_dir, max_frames=500)
+#print(frame_rate)
 
 #now load the video data with the cebra loader
-video_data = cebra.load_data(file="./test/video_data.h5")
+#video_data = cebra.load_data(file="./test/video_data.h5")
 
 
 #initialize the cebra model
 cebra_model = CEBRA(
     #model_architecture = "offset10-model",
-    device = 'cpu',
+    device = 'gpu',
     criterion = 'infonce',
     conditional = 'time',
     batch_size = None,  # None for full batch

@@ -10,7 +10,7 @@
 #SBATCH -A ag-nawrot
 
 # Activate your virtual environment
-source /.venv/bin/activate  # adjust this path!
+source /home/jkaatz/project/CLNS/.venv/bin/activate  # adjust this path!
 
 # Run your script
-python cebra.py
+python cebra_model.py

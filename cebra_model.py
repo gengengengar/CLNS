@@ -3,6 +3,7 @@ from cebra import CEBRA
 import numpy as np
 from data_loader import load_video_data
 import cebra.models
+import matplotlib.pyplot as plt
 
 #load ca imaging data
 ca_imaging_data = cebra.load_data(file="/home/jkaatz/data/OF/ID631_20230729_OF.h5", key="mov")
@@ -24,7 +25,7 @@ ca_imaging_data.shape  # (1000, 250000)
 #initialize the cebra model
 cebra_model = CEBRA(
     #model_architecture = "offset10-model",
-    device = 'gpu',
+    device = 'cuda',
     criterion = 'infonce',
     conditional = 'time',
     batch_size = None,  # None for full batch
@@ -39,9 +40,10 @@ print(cebra_model)
 #train the model
 cebra_model.fit(ca_imaging_data)
 
-
+print("fit ran")
 
 #plotting the results
 embedding = cebra_model.transform(ca_imaging_data)
 embedding.shape
 cebra.plot_embedding(embedding)
+plt.savefig("embedding_plot.png", dpi=300, bbox_inches='tight')

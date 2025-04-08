@@ -4,7 +4,7 @@
 #SBATCH --error=embedding_animation_error.log
 #SBATCH --partition=smp 
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=2G
+#SBATCH --mem=16G
 #SBATCH --time=00:10:00
 #SBATCH -A ag-nawrot
 
@@ -12,4 +12,4 @@
 source /home/jkaatz/project/CLNS/.venv/bin/activate  
 
 # Run script
-embedding_animation.py
+python embedding_animation.py

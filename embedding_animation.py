@@ -13,16 +13,16 @@ from data_loader import load_video_data
 video_h5_file = "./outputs/video_data/video_data.h5"
 if not os.path.exists(video_h5_file): 
     print("Video HDF5 file not found. Generating it...")
-    load_video_data(video_dir="/home/jkaatz/data/OF/ID631_20230729_OF.AVI", max_frames=500, output_h5_file=video_h5_file)
+    load_video_data(video_dir="/home/jkaatz/data/OF", max_frames=None, output_h5_file=video_h5_file)
 
 # --- Load Video Data from HDF5 ---
 print("loading the video data from the HDF5 file")
-video_h5_file = "./outputs/video_data.h5"
+video_h5_file = "./outputs/video_data/video_data.h5"
 video_data = load_h5_data(video_h5_file)["video"]  # shape: (num_frames, height, width)
 
 # Load the saved 2D embedding
 print("loading tsne 2d embedding outputs")
-embedding_2d = np.load("./embedding_outputs/embedding_2d_tsne.npy")
+embedding_2d = np.load("./outputs/embedding_outputs/embedding_2d_tsne.npy")
 
 
 
@@ -31,7 +31,7 @@ embedding_2d = np.load("./embedding_outputs/embedding_2d_tsne.npy")
 num_frames = min(len(video_data), len(embedding_2d))
 embedding_2d = embedding_2d[:num_frames]
 video_data = video_data[:num_frames]
-
+print("files snipped to same length")
 # --- Setup the Figure ---
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5))
 
@@ -52,11 +52,15 @@ def update(frame):
     frame_image.set_data(video_data[frame])
     return scatter, frame_image
 
+
+print("create animation object ani")
 # --- Create the Animation ---
 ani = animation.FuncAnimation(
     fig, update, frames=num_frames, interval=40, blit=False
 )
 
 # --- Save or Show ---
-ani.save("./outputs/plots/embedding_video_side_by_side.mp4", writer="ffmpeg", dpi=300)
+ani.save("./outputs/plots/embedding_video_side_by_side.gif", writer="Pillow", dpi=300)
+
 # plt.show()  # uncomment to display interactively
+print("object should have been written")

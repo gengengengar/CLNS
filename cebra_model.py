@@ -4,6 +4,7 @@ import numpy as np
 from data_loader import load_video_data
 import cebra.models
 import matplotlib.pyplot as plt
+from sklearn.manifold import TSNE
 
 #load ca imaging data
 ca_imaging_data = cebra.load_data(file="/home/jkaatz/data/OF/ID631_20230729_OF.h5", key="mov")
@@ -46,4 +47,24 @@ print("fit ran")
 embedding = cebra_model.transform(ca_imaging_data)
 embedding.shape
 cebra.plot_embedding(embedding)
-plt.savefig("embedding_plot.png", dpi=300, bbox_inches='tight')
+plt.savefig("./plots/embedding_plot.png", dpi=300, bbox_inches='tight')
+
+
+
+
+# Reduce to 2D
+embedding_2d = TSNE(n_components=2, random_state=42).fit_transform(embedding)
+#save it 
+np.save("./embedding_outputs/embedding_2d_tsne.npy", embedding_2d)
+
+
+# Plot the reduced embedding for visualization
+plt.figure(figsize=(8, 6))
+plt.scatter(embedding_2d[:, 0], embedding_2d[:, 1], c=np.arange(embedding_2d.shape[0]), cmap='viridis', s=5, alpha=0.8)
+plt.colorbar(label='Time')
+plt.title("2D Embedding after t-SNE")
+plt.xlabel("t-SNE Dim 1")
+plt.ylabel("t-SNE Dim 2")
+plt.tight_layout()
+plt.savefig("./plots/embedding_2d_tsne.png", dpi=300)
+plt.show()

@@ -9,8 +9,8 @@
 #SBATCH --time=02:00:00
 #SBATCH -A ag-nawrot
 
-# Activate your virtual environment
-source /home/jkaatz/project/CLNS/.venv/bin/activate  # adjust this path!
+# Activate virtual environment
+source /home/jkaatz/project/CLNS/.venv/bin/activate  
 
-# Run your script
+# Run script
 python cebra_model.py

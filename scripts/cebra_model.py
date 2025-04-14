@@ -1,10 +1,13 @@
 import cebra
 from cebra import CEBRA
 import numpy as np
-from src.data.loader import load_video_data
 import cebra.models
 import matplotlib.pyplot as plt
 from sklearn.manifold import TSNE
+
+
+from src.data.loader import load_video_data
+
 
 #load ca imaging data
 ca_imaging_data = cebra.load_data(file="/home/jkaatz/data/OF/ID631_20230729_OF.h5", key="mov")

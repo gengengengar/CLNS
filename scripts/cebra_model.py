@@ -1,7 +1,7 @@
 import cebra
 from cebra import CEBRA
 import numpy as np
-from data_loader import load_video_data
+from src.data.loader import load_video_data
 import cebra.models
 import matplotlib.pyplot as plt
 from sklearn.manifold import TSNE
@@ -47,7 +47,7 @@ print("fit ran")
 embedding = cebra_model.transform(ca_imaging_data)
 embedding.shape
 cebra.plot_embedding(embedding)
-plt.savefig("./outputs/plots/embedding_plot.png", dpi=300, bbox_inches='tight')
+plt.savefig("outputs/plots/embedding_plot.png", dpi=300, bbox_inches='tight')
 
 
 
@@ -55,7 +55,7 @@ plt.savefig("./outputs/plots/embedding_plot.png", dpi=300, bbox_inches='tight')
 # Reduce to 2D
 embedding_2d = TSNE(n_components=2, random_state=42).fit_transform(embedding)
 #save it 
-np.save("./outputs/embedding_outputs/embedding_2d_tsne.npy", embedding_2d)
+np.save("outputs/embeddings/embedding_2d_tsne.npy", embedding_2d)
 
 
 # Plot the reduced embedding for visualization

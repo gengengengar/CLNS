@@ -1,5 +1,5 @@
 import cv2
-from data_loader import load_video_data
+from src.data.loader import load_video_data
 
 #path to the video
 test_video_dir = './test'

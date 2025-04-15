@@ -6,11 +6,13 @@ import matplotlib.pyplot as plt
 from sklearn.manifold import TSNE
 
 
-from src.data.loader import load_video_data
+#from src.data.loader import load_video_data
 
 
 #load ca imaging data
+print("loading ca imaging data")
 ca_imaging_data = cebra.load_data(file="/home/jkaatz/data/OF/ID631_20230729_OF.h5", key="mov")
+print("completed!")
 #reshape to 2D array
 ca_imaging_data = ca_imaging_data.reshape(ca_imaging_data.shape[0], -1)  # Reshape to (:, 250000)
 ca_imaging_data.shape  # (1000, 250000)
@@ -25,7 +27,7 @@ ca_imaging_data.shape  # (1000, 250000)
 #now load the video data with the cebra loader
 #video_data = cebra.load_data(file="./test/video_data.h5")
 
-
+print("initializing CEBRA model")
 #initialize the cebra model
 cebra_model = CEBRA(
     #model_architecture = "offset10-model",
@@ -39,6 +41,7 @@ cebra_model = CEBRA(
     output_dimension = 8,
     verbose = True
 )
+print("complete!")
 print(cebra_model)
 
 #train the model

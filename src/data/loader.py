@@ -4,7 +4,7 @@ import numpy as np  #data transformation
 import cv2          #video processing
 
 
-def load_video_data(video_dir, max_frames, output_h5_file='outputs/video_data/video_data.h5'):
+def load_video_data(video_dir, max_frames, output_h5_file='/home/jkaatz/project/CLNS/outputs/video_data/video_data.h5'):
     """
     Load video files from directory video_dir
     

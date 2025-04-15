@@ -3,26 +3,26 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 import h5py
-from data_loader import load_h5_data
+from src.data.loader import load_h5_data
 import os
-from data_loader import load_video_data
+from src.data.loader import load_video_data
 
 
 # get the video data from the hdf5 file
 # or create the hdf5 file if path is empty
-video_h5_file = "./outputs/video_data/video_data.h5"
+video_h5_file = "outputs/video_data/video_data.h5"
 if not os.path.exists(video_h5_file): 
     print("Video HDF5 file not found. Generating it...")
     load_video_data(video_dir="/home/jkaatz/data/OF", max_frames=None, output_h5_file=video_h5_file)
 
 # --- Load Video Data from HDF5 ---
 print("loading the video data from the HDF5 file")
-video_h5_file = "./outputs/video_data/video_data.h5"
+video_h5_file = "outputs/video_data/video_data.h5"
 video_data = load_h5_data(video_h5_file)["video"]  # shape: (num_frames, height, width)
 
 # Load the saved 2D embedding
 print("loading tsne 2d embedding outputs")
-embedding_2d = np.load("./outputs/embedding_outputs/embedding_2d_tsne.npy")
+embedding_2d = np.load("outputs/embedding_outputs/embedding_2d_tsne.npy")
 
 
 
@@ -60,7 +60,7 @@ ani = animation.FuncAnimation(
 )
 
 # --- Save or Show ---
-ani.save("./outputs/plots/embedding_video_side_by_side.gif", writer="Pillow", dpi=300)
+ani.save("outputs/plots/embedding_video_side_by_side.gif", writer="Pillow", dpi=300)
 
 # plt.show()  # uncomment to display interactively
 print("object should have been written")

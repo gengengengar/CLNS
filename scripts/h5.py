@@ -4,7 +4,7 @@ import numpy as np  #data transformation
 import pickle       #save and load data
 import matplotlib.pyplot as plt 
 from matplotlib.animation import PillowWriter
-from data_loader import load_h5_data
+from src.data.loader import load_h5_data
 
 
 if __name__ == "__main__":
@@ -30,7 +30,7 @@ if __name__ == "__main__":
     window_data = mov_data[:time_steps, start_row:end_row, start_col:end_col]
 
     #create a gif of the window data
-    output_dir = './test'
+    output_dir = 'outputs/plots'
     # Create the output directory if it doesn't exist
     os.makedirs(output_dir, exist_ok=True)
     #name the filename based on the number of timesteps
@@ -52,4 +52,3 @@ if __name__ == "__main__":
 
     writer.finish()  # Finalize the writer
     plt.close(fig)
-

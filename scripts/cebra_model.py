@@ -53,7 +53,7 @@ print("fit ran")
 embedding = cebra_model.transform(ca_imaging_data)
 embedding.shape
 cebra.plot_embedding(embedding)
-plt.savefig("outputs/plots/embedding_plot.png", dpi=300, bbox_inches='tight')
+plt.savefig("/home/jkaatz/project/CLNS/outputs/plots/embedding_plot.png", dpi=300, bbox_inches='tight')
 
 
 
@@ -61,7 +61,7 @@ plt.savefig("outputs/plots/embedding_plot.png", dpi=300, bbox_inches='tight')
 # Reduce to 2D
 embedding_2d = TSNE(n_components=2, random_state=42).fit_transform(embedding)
 #save it 
-np.save("outputs/embeddings/embedding_2d_tsne.npy", embedding_2d)
+np.save("/home/jkaatz/project/CLNS/outputs/embeddings/embedding_2d_tsne.npy", embedding_2d)
 
 
 # Plot the reduced embedding for visualization
@@ -72,5 +72,5 @@ plt.title("2D Embedding after t-SNE")
 plt.xlabel("t-SNE Dim 1")
 plt.ylabel("t-SNE Dim 2")
 plt.tight_layout()
-plt.savefig("./outputs/plots/embedding_2d_tsne.png", dpi=300)
+plt.savefig("/home/jkaatz/project/CLNS/outputs/plots/embedding_2d_tsne.png", dpi=300)
 plt.show()

@@ -51,5 +51,9 @@ if __name__ == "__main__":
         writer.grab_frame()  # Grab the current frame
 
     writer.finish()  # Finalize the writer
+<<<<<<< HEAD
     plt.close(fig)
 
+=======
+    plt.close(fig)
+>>>>>>> 60bc3b0822deebcc2810967f6ac9d527c32c2a3b

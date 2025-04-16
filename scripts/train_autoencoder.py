@@ -7,7 +7,7 @@ from torchvision import transforms
 from tqdm import tqdm
 
 from src.models.autoencoder import ConvAutoencoder  
-
+from src.data.loader import VideoFrameDataset
 
 
 # -----------------------------
@@ -49,7 +49,7 @@ def validate(model, dataloader, criterion, device):
 # -----------------------------
 def main():
     # Parameters
-    h5_file_path = "/home/jkaatz/project/CLNS/outputs/video_data/mouse_1.h5"  # adjust as needed
+    h5_file_path = "/home/jkaatz/project/CLNS/outputs/video_data/mouse_1.h5"  
     batch_size = 32
     epochs = 10
     learning_rate = 1e-3

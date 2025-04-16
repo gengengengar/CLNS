@@ -3,6 +3,9 @@ import h5py         #handle .h5 files
 import numpy as np  #data transformation
 import cv2          #video processing
 
+import torch        #Dataset creation
+from torch.utils.data import Dataset
+
 
 def load_mouse_video_data(mouse_dir, max_frames=None, output_h5_file=None, target_resolution=(256,256)):
     """
@@ -78,6 +81,50 @@ def load_h5_data(h5_file):
     print(f"Type of data inside function: {type(data)}")  # Debugging statement
 
     return data
+
+
+
+# -----------------------------
+# Dataset class for the autoencoder
+# provide the h5 file for a mouse from which a dataset will be 
+# created that is ready for training with pytorch
+# -----------------------------
+class VideoFrameDataset(Dataset):
+    def __init__(self, h5_path, transform=None):
+        self.transform = transform
+        self.data = []
+
+        with h5py.File(h5_path, 'r') as f:
+            for behavior_key in f.keys():
+                video = f[behavior_key][:]
+                self.data.append(video)
+        
+        self.data = np.concatenate(self.data, axis=0)
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, idx):
+        frame = self.data[idx]
+        frame = frame.astype(np.float32) / 255.0  # normalize to [0, 1]
+        frame = np.expand_dims(frame, axis=0)  # shape: (1, H, W)
+
+        if self.transform:
+            frame = self.transform(frame)
+
+        return torch.tensor(frame, dtype=torch.float32)
+
+
+
+
+
+
+
+
+
+
+
+
 
 """ #test the loader with an AVI file
 test_video_dir = './test'

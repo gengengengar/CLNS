@@ -6,35 +6,8 @@ from torch.utils.data import Dataset, DataLoader, random_split
 from torchvision import transforms
 from tqdm import tqdm
 
-from autoencoder import ConvAutoencoder  # assuming your model is in conv_autoencoder.py
+from src.models.autoencoder import ConvAutoencoder  
 
-# -----------------------------
-# Custom Dataset Class
-# -----------------------------
-class VideoFrameDataset(Dataset):
-    def __init__(self, h5_path, transform=None):
-        self.transform = transform
-        self.data = []
-
-        with h5py.File(h5_path, 'r') as f:
-            for behavior_key in f.keys():
-                video = f[behavior_key][:]
-                self.data.append(video)
-        
-        self.data = np.concatenate(self.data, axis=0)
-
-    def __len__(self):
-        return len(self.data)
-
-    def __getitem__(self, idx):
-        frame = self.data[idx]
-        frame = frame.astype(np.float32) / 255.0  # normalize to [0, 1]
-        frame = np.expand_dims(frame, axis=0)  # shape: (1, H, W)
-
-        if self.transform:
-            frame = self.transform(frame)
-
-        return torch.tensor(frame, dtype=torch.float32)
 
 
 # -----------------------------

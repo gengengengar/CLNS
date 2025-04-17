@@ -174,11 +174,10 @@ cython_debug/
 .pypirc
 
 
-<<<<<<< HEAD
-/test
-/venv
-=======
 #test folder 
 test/
-outputs/
->>>>>>> 60bc3b0822deebcc2810967f6ac9d527c32c2a3b
+# Ignore everything in outputs
+outputs/*
+
+# But do not ignore subdirectories
+!outputs/**/

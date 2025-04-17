@@ -1,3 +1,7 @@
+# figure out the save path for the model.pth file!
+
+
+
 import os
 import h5py
 import torch
@@ -6,9 +10,18 @@ from torch.utils.data import Dataset, DataLoader, random_split
 from torchvision import transforms
 from tqdm import tqdm
 
-from src.models.autoencoder import ConvAutoencoder  
+from src.models.vae import ConvVAE
 from src.data.loader import VideoFrameDataset
 
+# -----------------------------
+# VAE Loss Function
+# -----------------------------
+def vae_loss(recon_x, x, mu, logvar):
+    # Reconstruction loss
+    recon_loss = F.mse_loss(recon_x, x, reduction='sum')
+    # KL Divergence loss
+    kl_loss = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
+    return recon_loss + kl_loss / x.size(0)  # average over batch size
 
 # -----------------------------
 # Training Loop
@@ -18,8 +31,8 @@ def train(model, dataloader, criterion, optimizer, device):
     running_loss = 0.0
     for batch in tqdm(dataloader, desc="Training"):
         batch = batch.to(device)
-        recon, _ = model(batch)
-        loss = criterion(recon, batch)
+        recon, mu, logvar = model(batch)
+        loss = vae_loss(recon, batch, mu, logvar)  # use custom loss function for VAE
         
         optimizer.zero_grad()
         loss.backward()
@@ -38,8 +51,8 @@ def validate(model, dataloader, criterion, device):
     with torch.no_grad():
         for batch in tqdm(dataloader, desc="Validation"):
             batch = batch.to(device)
-            recon, _ = model(batch)
-            loss = criterion(recon, batch)
+            recon, mu, logvar = model(batch)
+            loss = vae_loss(recon, batch, mu, logvar)  # use custom loss function for VAE
             running_loss += loss.item()
     return running_loss / len(dataloader)
 
@@ -55,8 +68,10 @@ def main():
     learning_rate = 1e-3
     latent_dim = 128
     val_split = 0.2
-    model_save_path = "conv_autoencoder.pth"
+    model_save_path = "/home/jkaatz/project/CLNS/outputs/model_states/conv_vae_mouse_1.pth"
+    os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
 
+    
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
@@ -64,13 +79,15 @@ def main():
     dataset = VideoFrameDataset(h5_file_path)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
+    # for now, we will use the same dataset for training and validation
+    # also, val and train gets shuffled randomly
     train_dataset, val_dataset = random_split(dataset, [train_size, val_size])
 
     train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=4)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=4)
 
     # Model, Loss, Optimizer
-    model = ConvAutoencoder(latent_dim=latent_dim).to(device)
+    model = ConvVAE(latent_dim=latent_dim).to(device)
     criterion = torch.nn.MSELoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 

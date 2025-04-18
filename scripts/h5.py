@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 import h5py         #handle .h5 files
 import numpy as np  #data transformation
 import pickle       #save and load data
@@ -9,9 +10,15 @@ from src.data.loader import load_h5_data
 
 
 if __name__ == "__main__":
-    test_h5_file = '../CeA_exploratory/ID631_20230729_OF/ID631_20230729_OF.h5'
+    test_h5_file = '../../CeA_exploratory/ID631_20230729_OF/ID631_20230729_OF.h5'
     data = load_h5_data(test_h5_file)
 
+    #handle output directory with pathlib
+    load_dotenv()
+    PROJECT_ROOT = Path(__file__).resolve().parents[1]
+    output_dir = PROJECT_ROOT / os.getenv("PLOTS_DIR")
+    # Create the output directory if it doesn't exist
+    output_dir.mkdir(parents=True, exist_ok=True)
 
 
     #print the keys and shapes of the data

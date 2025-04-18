@@ -9,7 +9,7 @@ torchvision
 torchaudio
 scikit-learn==1.5.0 #cebra has compatability issues with the latest version (1.6.x) of scikit-learn
 timm
-
+pathlib
 
 # For GPU support, install PyTorch with the following command:
 # pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126

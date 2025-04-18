@@ -128,7 +128,7 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
+
 .venv
 env/
 venv/
@@ -181,3 +181,4 @@ outputs/*
 
 # But do not ignore subdirectories
 !outputs/**/
+!outputs/**/*.gitkeep

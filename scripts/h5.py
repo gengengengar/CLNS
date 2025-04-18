@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import h5py         #handle .h5 files
 import numpy as np  #data transformation
 import pickle       #save and load data
@@ -8,7 +9,7 @@ from src.data.loader import load_h5_data
 
 
 if __name__ == "__main__":
-    test_h5_file = './test/ID631_20230729_OF.h5'
+    test_h5_file = '../CeA_exploratory/ID631_20230729_OF/ID631_20230729_OF.h5'
     data = load_h5_data(test_h5_file)
 
 
@@ -26,7 +27,7 @@ if __name__ == "__main__":
     start_row, start_col = 20, 60
     end_row, end_col = start_row + 140, start_col + 140
     #extract the frame for number of timesteps
-    time_steps = 1000
+    time_steps = 500
     window_data = mov_data[:time_steps, start_row:end_row, start_col:end_col]
 
     #create a gif of the window data
@@ -51,9 +52,5 @@ if __name__ == "__main__":
         writer.grab_frame()  # Grab the current frame
 
     writer.finish()  # Finalize the writer
-<<<<<<< HEAD
     plt.close(fig)
 
-=======
-    plt.close(fig)
->>>>>>> 60bc3b0822deebcc2810967f6ac9d527c32c2a3b

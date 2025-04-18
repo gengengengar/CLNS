@@ -1,8 +1,9 @@
-# figure out the save path for the model.pth file!
-
-
-
 import os
+import sys
+from pathlib import Path
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.append(str(PROJECT_ROOT))  # Add the project root to the system path
+
 import h5py
 import torch
 import numpy as np
@@ -71,7 +72,7 @@ def main():
     model_save_path = "/home/jkaatz/project/CLNS/outputs/model_states/conv_vae_mouse_1.pth"
     os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
 
-    
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 

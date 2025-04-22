@@ -1,11 +1,12 @@
 import os
 import sys
 from pathlib import Path
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(PROJECT_ROOT))  # Add the project root to the system path
 
 import h5py
 import torch
+import torch.nn.functional as F
 import numpy as np
 from torch.utils.data import Dataset, DataLoader, random_split
 from torchvision import transforms
@@ -13,6 +14,7 @@ from tqdm import tqdm
 
 from src.models.vae import ConvVAE
 from src.data.loader import VideoFrameDataset
+from src.data.loader import CalciumImagingDataset
 
 # -----------------------------
 # VAE Loss Function
@@ -63,13 +65,13 @@ def validate(model, dataloader, criterion, device):
 # -----------------------------
 def main():
     # Parameters
-    h5_file_path = "/home/jkaatz/project/CLNS/outputs/video_data/mouse_1.h5"  
+    h5_file_path = PROJECT_ROOT / 'ID631_20230729_OF/ID631_20230729_OF.h5'
     batch_size = 32
     epochs = 10
     learning_rate = 1e-3
     latent_dim = 128
     val_split = 0.2
-    model_save_path = "/home/jkaatz/project/CLNS/outputs/model_states/conv_vae_mouse_1.pth"
+    model_save_path = PROJECT_ROOT / 'CLNS/outputs/model_states/conv_vae_mouse_1.pth'
     os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
 
 
@@ -77,7 +79,7 @@ def main():
     print(f"Using device: {device}")
 
     # Dataset & Dataloaders
-    dataset = VideoFrameDataset(h5_file_path)
+    dataset = CalciumImagingDataset(h5_file_path)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
     # for now, we will use the same dataset for training and validation

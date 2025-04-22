@@ -5,6 +5,8 @@ import cv2          #video processing
 
 import torch        #Dataset creation
 from torch.utils.data import Dataset
+import torchvision.transforms as T
+from PIL import Image
 
 
 def load_mouse_video_data(mouse_dir, max_frames=None, output_h5_file=None, target_resolution=(256,256)):
@@ -114,7 +116,53 @@ class VideoFrameDataset(Dataset):
 
         return torch.tensor(frame, dtype=torch.float32)
 
+# -----------------------------
+# Dataset class for the VAE for the calcium data
+# -----------------------------
+class CalciumImagingDataset(Dataset):
+    def __init__(self, h5_path, time_steps=None, transform=None):
+        """
+        h5_path: path to the HDF5 file containing calcium imaging data
+        time_steps: number of frames to load (optional)
+        """
+        self.transform = transform
+        self.frames = []
 
+        # Load and crop the data
+        with h5py.File(h5_path, 'r') as f:
+            if 'mov' not in f:
+                raise KeyError("'mov' key not found in HDF5 file.")
+            mov_data = f['mov'][:]
+
+            # Optional: trim to a number of time steps
+            if time_steps is not None:
+                mov_data = mov_data[:time_steps]
+
+            # Crop to region of interest (150x150 from (15,45))
+            cropped = mov_data[:, 15:165, 45:195]  # Shape: (T, 150, 150)
+            self.frames = cropped
+
+        # Define preprocessing pipeline: resize to 128x128 and normalize to [0,1]
+        self.transform = T.Compose([
+            T.ToPILImage(),
+            T.Resize((128, 128)),
+            T.ToTensor(),  # Converts to [0,1] and shape (1, H, W)
+        ])
+
+    def __len__(self):
+        return len(self.frames)
+
+    def __getitem__(self, idx):
+        frame = self.frames[idx].astype(np.float32)
+
+        # Normalize manually to [0,1] in case ToTensor doesn't suffice (already float32)
+        if frame.max() > 0:
+            frame /= frame.max()
+
+        # Convert single-channel frame to PIL image (expects HxW or HxWx1)
+        frame = self.transform(frame)
+
+        return frame
 
 
 

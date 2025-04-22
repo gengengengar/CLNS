@@ -31,15 +31,20 @@ if __name__ == "__main__":
             print(f"Sample from 'mov': {value[0]}")
     print(f"Number of keys: {len(data.keys())}")
 
+
+    print("Data loaded successfully!")
+    print("define the frame to be plotted")
     #plot a 128x128 frame from the 'mov' key
     mov_data = data['mov']
     #define the 128x128 frame
-    start_row, start_col = 20, 60
-    end_row, end_col = start_row + 140, start_col + 140
+    start_row, start_col = 15, 45
+    end_row, end_col = start_row + 150, start_col + 150
     #extract the frame for number of timesteps
     time_steps = 500
     window_data = mov_data[:time_steps, start_row:end_row, start_col:end_col]
 
+
+    print("making the JIF :s")
     #create a gif of the window data
     output_dir = 'outputs/plots'
     # Create the output directory if it doesn't exist

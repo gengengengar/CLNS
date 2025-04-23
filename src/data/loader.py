@@ -66,6 +66,34 @@ def load_mouse_video_data(mouse_dir, max_frames=None, output_h5_file=None, targe
 
     print(f"All videos saved to {output_h5_file}")
 
+def load_video_to_array(video_path, target_resolution=(128, 128), max_frames=None):
+    """
+    Loads an .AVI video file and returns a NumPy array of resized grayscale frames.
+
+    Args:
+        video_path (str): Path to the .AVI video file.
+        target_resolution (tuple): (width, height) to resize frames.
+        max_frames (int, optional): Maximum number of frames to load.
+
+    Returns:
+        np.ndarray: Array of shape (T, H, W) with grayscale frames.
+    """
+    cap = cv2.VideoCapture(video_path)
+    frames = []
+    frame_count = 0
+
+    while cap.isOpened():
+        ret, frame = cap.read()
+        if not ret or (max_frames and frame_count >= max_frames):
+            break
+
+        frame_resized = cv2.resize(frame, target_resolution)
+        gray_frame = cv2.cvtColor(frame_resized, cv2.COLOR_BGR2GRAY)
+        frames.append(gray_frame.astype(np.uint8))
+        frame_count += 1
+
+    cap.release()
+    return np.array(frames)
 
 #load h5 data into dictionary
 def load_h5_data(h5_file):
@@ -164,8 +192,72 @@ class CalciumImagingDataset(Dataset):
 
         return frame
 
+# -----------------------------
+# Dataset class for paired video and calcium imaging data
+# this will be used for the VAE preditction task
+# -----------------------------
+
+class CaVideoPairedDataset(Dataset):
+    def __init__(self, ca_h5_path, video_path, time_steps=None, ca_transform=None, video_transform=None):
+        self.ca_transform = ca_transform
+        self.video_transform = video_transform
+
+        # Load and process calcium frames
+        with h5py.File(ca_h5_path, 'r') as f:
+            if 'mov' not in f:
+                raise KeyError("'mov' key not found in HDF5 file.")
+            ca_data = f['mov'][:]
+            if time_steps is not None:
+                ca_data = ca_data[:time_steps]
+ 
+            ca_data = ca_data[:, 15:165, 45:195]  # Crop
+            self.ca_frames = ca_data.astype(np.float32)
+            print(f"calcium data shape: {self.ca_frames.shape}")
+
+        # Load and process video frames
+        video_data = load_video_to_array(video_path, target_resolution=(128, 128))
+        video_data = video_data[::2] # Downsample to match calcium frames
+        print(f"video data shape: {video_data.shape}")
 
 
+        # Match the lengths of the two datasets
+        if time_steps is not None:
+            # Cap both to the same time_steps
+            self.ca_frames = self.ca_frames[:time_steps]
+            self.video_frames = video_data[:time_steps]
+        else:
+            # Match the length by trimming to the shorter of the two
+            min_len = min(len(self.ca_frames), len(video_data))
+            self.ca_frames = self.ca_frames[:min_len]
+            self.video_frames = video_data[:min_len]
+
+        print(f"Final matched frame count: {len(self.ca_frames)}")
+        # Default transforms
+        self.default_ca_transform = T.Compose([
+            T.ToPILImage(),
+            T.Resize((128, 128)),
+            T.ToTensor()
+        ])
+        self.default_video_transform = T.Compose([
+            T.ToPILImage(),
+            T.Resize((128, 128)),
+            T.ToTensor()
+        ])
+
+    def __len__(self):
+        return len(self.ca_frames)
+
+    def __getitem__(self, idx):
+        ca_frame = self.ca_frames[idx]
+        ca_frame /= ca_frame.max() if ca_frame.max() > 0 else 1  # Normalize
+
+        video_frame = self.video_frames[idx]
+
+        # Apply transforms
+        ca_tensor = (self.ca_transform or self.default_ca_transform)(ca_frame)
+        video_tensor = (self.video_transform or self.default_video_transform)(video_frame)
+
+        return ca_tensor, video_tensor
 
 
 

@@ -257,6 +257,7 @@ class CaVideoPairedDataset(Dataset):
         ca_tensor = (self.ca_transform or self.default_ca_transform)(ca_frame)
         video_tensor = (self.video_transform or self.default_video_transform)(video_frame)
 
+        print(f"[DEBUG] CA frame shape: {ca_tensor.shape}, Video frame shape: {video_tensor.shape}")
         return ca_tensor, video_tensor
 
 

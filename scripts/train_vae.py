@@ -12,9 +12,8 @@ from torch.utils.data import Dataset, DataLoader, random_split
 from torchvision import transforms
 from tqdm import tqdm
 
-from src.models.vae import ConvVAE
-from src.data.loader import VideoFrameDataset
-from src.data.loader import CalciumImagingDataset
+from CLNS.src.models.vae import ConvVAE
+from CLNS.src.data.loader import CaVideoPairedDataset
 
 # -----------------------------
 # VAE Loss Function
@@ -32,10 +31,15 @@ def vae_loss(recon_x, x, mu, logvar):
 def train(model, dataloader, criterion, optimizer, device):
     model.train()
     running_loss = 0.0
-    for batch in tqdm(dataloader, desc="Training"):
-        batch = batch.to(device)
-        recon, mu, logvar = model(batch)
-        loss = vae_loss(recon, batch, mu, logvar)  # use custom loss function for VAE
+    for ca_batch, video_batch in tqdm(dataloader, desc="Training"):
+        ca_batch = ca_batch.to(device)
+        video_batch = video_batch.to(device)
+        recon, mu, logvar = model(ca_batch)
+        print(f"we just recieved:")
+        print(f"x_recon.shape: {recon.shape}")
+        print(f"mu.shape: {mu.shape}")
+        print(f"logvar.shape: {logvar.shape}")
+        loss = vae_loss(recon, video_batch, mu, logvar)  # compare the recon of ca_batch to video_batch
         
         optimizer.zero_grad()
         loss.backward()
@@ -52,10 +56,13 @@ def validate(model, dataloader, criterion, device):
     model.eval()
     running_loss = 0.0
     with torch.no_grad():
-        for batch in tqdm(dataloader, desc="Validation"):
-            batch = batch.to(device)
-            recon, mu, logvar = model(batch)
-            loss = vae_loss(recon, batch, mu, logvar)  # use custom loss function for VAE
+        for ca_batch, video_batch in tqdm(dataloader, desc="Validation"):
+            ca_batch = ca_batch.to(device)
+            video_batch = video_batch.to(device)
+            recon, mu, logvar = model(ca_batch)
+
+
+            loss = vae_loss(recon, video_batch, mu, logvar)  # use custom loss function for VAE
             running_loss += loss.item()
     return running_loss / len(dataloader)
 
@@ -66,6 +73,7 @@ def validate(model, dataloader, criterion, device):
 def main():
     # Parameters
     h5_file_path = PROJECT_ROOT / 'ID631_20230729_OF/ID631_20230729_OF.h5'
+    video_path = PROJECT_ROOT / 'ID631_20230729_OF/ID631_20230729_OF.AVI'
     batch_size = 32
     epochs = 10
     learning_rate = 1e-3
@@ -79,7 +87,7 @@ def main():
     print(f"Using device: {device}")
 
     # Dataset & Dataloaders
-    dataset = CalciumImagingDataset(h5_file_path)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=64)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
     # for now, we will use the same dataset for training and validation

@@ -15,16 +15,22 @@ class ConvVAE(nn.Module):
             nn.ReLU(),
             nn.Flatten(),   # turn 32x32 filters into 1D vector
         )
-        self.encoder_fc = nn.Linear(128 * 32 * 32, 2 * latent_dim)
+        # dynamically compute the flatten size
+        dummy_input = torch.zeros(1, 1, 128, 128)
+        with torch.no_grad():
+            dummy_out = self.encoder(dummy_input)
+            self.flattened_size = dummy_out.view(1, -1).shape[1]
+        self.encoder_fc = nn.Linear(self.flattened_size, latent_dim * 2)
         
+    
         # Decoder
-        self.decoder_fc = nn.Linear(latent_dim, 128 * 32 * 32)
+        self.decoder_fc = nn.Linear(latent_dim, self.flattened_size)
         self.decoder = nn.Sequential(
             nn.ConvTranspose2d(128, 64, 4, stride=2, padding=1), # 64x64
             nn.ReLU(),
             nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1),  # 128x128
             nn.ReLU(),
-            nn.ConvTranspose2d(32, 1, 4, stride=2, padding=1),   # 256x256
+            nn.ConvTranspose2d(32, 1, 3, stride=1, padding=1),   # keep 128x128
             nn.Sigmoid()
         )
 
@@ -35,8 +41,21 @@ class ConvVAE(nn.Module):
     
     def forward(self, x):
         h = self.encoder(x)
+        print(f"Encoder output shape: {h.shape}")
+        try:
+            self.encoder_fc(h).chunk(2, dim=1)  # split the hidden into the mu and logvar
+        except RuntimeError as e:
+            print(f"Error during chunking: {e}")
+            print(f"Hidden shape: {h.shape}")
+            raise e
         mu, logvar = self.encoder_fc(h).chunk(2, dim=1) #split the hidden into the mu and logvar 
         z = self.reparametrization(mu, logvar)
+        print(f"z.shape: {z.shape}")
         x_recon = self.decoder_fc(z).view(-1, 128, 32, 32)
         x_recon = self.decoder(x_recon)
+        
+        print(f"we're about to pass:")
+        print(f"x_recon.shape: {x_recon.shape}")
+        print(f"mu.shape: {mu.shape}")
+        print(f"logvar.shape: {logvar.shape}")
         return x_recon, mu, logvar

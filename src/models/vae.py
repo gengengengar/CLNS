@@ -30,7 +30,7 @@ class ConvVAE(nn.Module):
             nn.ReLU(),
             nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1),  # 128x128
             nn.ReLU(),
-            nn.ConvTranspose2d(32, 1, 3, stride=1, padding=1),   # keep 128x128
+            nn.ConvTranspose2d(32, 1, 4, stride=2, padding=1),   # keep 128x128
             nn.Sigmoid()
         )
 
@@ -51,7 +51,8 @@ class ConvVAE(nn.Module):
         mu, logvar = self.encoder_fc(h).chunk(2, dim=1) #split the hidden into the mu and logvar 
         z = self.reparametrization(mu, logvar)
         print(f"z.shape: {z.shape}")
-        x_recon = self.decoder_fc(z).view(-1, 128, 32, 32)
+        x_recon = self.decoder_fc(z)
+        x_recon = x_recon.view(32, 128, 16, 16)
         x_recon = self.decoder(x_recon)
         
         print(f"we're about to pass:")

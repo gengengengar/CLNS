@@ -87,15 +87,15 @@ def main():
     print(f"Using device: {device}")
 
     # Dataset & Dataloaders
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=64)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=256)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
     # for now, we will use the same dataset for training and validation
     # also, val and train gets shuffled randomly
     train_dataset, val_dataset = random_split(dataset, [train_size, val_size])
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=4)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=4)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=True, num_workers=4)
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=4)
 
     # Model, Loss, Optimizer
     model = ConvVAE(latent_dim=latent_dim).to(device)

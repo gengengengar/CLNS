@@ -12,8 +12,8 @@ from torch.utils.data import Dataset, DataLoader, random_split
 from torchvision import transforms
 from tqdm import tqdm
 
-from CLNS.src.models.vae import ConvVAE
-from CLNS.src.data.loader import CaVideoPairedDataset
+from src.models.vae import ConvVAE
+from src.data.loader import CaVideoPairedDataset
 
 # -----------------------------
 # VAE Loss Function
@@ -72,8 +72,13 @@ def validate(model, dataloader, criterion, device):
 # -----------------------------
 def main():
     # Parameters
-    h5_file_path = PROJECT_ROOT / 'ID631_20230729_OF/ID631_20230729_OF.h5'
-    video_path = PROJECT_ROOT / 'ID631_20230729_OF/ID631_20230729_OF.AVI'
+    h5_file_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.h5'
+    video_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.AVI'
+    print(f"PROJECT_ROOT: {PROJECT_ROOT}")
+    if h5_file_path.exists():
+        print(f"File exists: {h5_file_path}")
+    else:
+        print(f"File does not exist: {h5_file_path}")
     batch_size = 32
     epochs = 10
     learning_rate = 1e-3
@@ -87,7 +92,7 @@ def main():
     print(f"Using device: {device}")
 
     # Dataset & Dataloaders
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=256)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
     # for now, we will use the same dataset for training and validation

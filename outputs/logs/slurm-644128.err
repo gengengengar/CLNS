@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/jkaatz/project/CLNS/scripts/train_vae.py", line 118, in <module>
+    main()
+  File "/home/jkaatz/project/CLNS/scripts/train_vae.py", line 90, in main
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None)
+  File "/home/jkaatz/project/CLNS/src/data/loader.py", line 206, in __init__
+    with h5py.File(ca_h5_path, 'r') as f:
+  File "/home/jkaatz/project/CLNS/.venv/lib64/python3.9/site-packages/h5py/_hl/files.py", line 564, in __init__
+    fid = make_fid(name, mode, userblock_size, fapl, fcpl, swmr=swmr)
+  File "/home/jkaatz/project/CLNS/.venv/lib64/python3.9/site-packages/h5py/_hl/files.py", line 238, in make_fid
+    fid = h5f.open(name, flags, fapl=fapl)
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5f.pyx", line 102, in h5py.h5f.open
+FileNotFoundError: [Errno 2] Unable to synchronously open file (unable to open file: name = '/home/jkaatz/project/CLNS/data/mouse_1/OF/ID631_20230729_OF.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)

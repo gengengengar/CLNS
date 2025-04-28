@@ -2,7 +2,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1 
 #SBATCH --cpus-per-task=4  # increase performance for large video files
-#SBATCH --mem=64gb 
+#SBATCH --mem=12gb 
 #SBATCH --time=00:30:00 
 #SBATCH --account=ag-nawrot
 #SBATCH --output=/home/jkaatz/project/CLNS/outputs/logs/slurm-%j.out

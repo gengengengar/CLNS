@@ -49,7 +49,9 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
     latents = np.concatenate(latents, axis=0)
 
     # Reduce to 2D using t-SNE
-    tsne = TSNE(n_components=2, random_state=42)
+    tsne = TSNE(n_components=2, n_iter=300, perplexity=50, learning_rate=100, random_state=42)
+    embeddings_2d = tsne.fit_transform(latents)  # Your high-dimensional data
+
     reduced_latents = tsne.fit_transform(latents)
 
     # Plot

@@ -1,0 +1,126 @@
+import os
+import sys
+from pathlib import Path
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# CLNS_DIR points to /home/jkaatz/project/CLNS
+CLNS_DIR = PROJECT_ROOT / 'CLNS'
+sys.path.insert(0, str(CLNS_DIR))
+
+import torch
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.manifold import TSNE
+from src.models.vae import ConvVAE
+from src.data.loader import CaVideoPairedDataset
+
+
+# -----------------------------
+# Load the trained model
+# -----------------------------
+def load_model(model_path, latent_dim=128, device=None):
+    model = ConvVAE(latent_dim=latent_dim)
+    
+    # Use map_location to load the model onto CPU if there's no GPU
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model.load_state_dict(torch.load(model_path, map_location=device))
+    model.to(device)  # Ensure the model is on the right device
+    model.eval()
+    return model
+
+# -----------------------------
+# Plot Embedding Space using t-SNE
+# -----------------------------
+def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
+    # Extract latents from the model
+    latents = []
+    labels = []
+
+    with torch.no_grad():
+        for i, (ca_batch, video_batch) in enumerate(dataloader):
+            if i >= n_samples: break
+            ca_batch = ca_batch.to(device)
+            # Get the latent space (mu)
+            recon, mu, logvar = model(ca_batch)
+            latents.append(mu.cpu().numpy())
+            labels.append(video_batch.cpu().numpy())  # For visualization later if needed
+
+    latents = np.concatenate(latents, axis=0)
+
+    # Reduce to 2D using t-SNE
+    tsne = TSNE(n_components=2, random_state=42)
+    reduced_latents = tsne.fit_transform(latents)
+
+    # Plot
+    plt.figure(figsize=(8, 6))
+    plt.scatter(reduced_latents[:, 0], reduced_latents[:, 1], c='blue', alpha=0.5)
+    plt.title('Latent Space Embedding (t-SNE)')
+    plt.xlabel('t-SNE Component 1')
+    plt.ylabel('t-SNE Component 2')
+    plt.savefig(os.path.join(output_dir, 'embedding_space_tsne.png'))
+    plt.close()
+
+    print(f"Saved t-SNE embedding space plot at {output_dir}/embedding_space_tsne.png")
+
+# -----------------------------
+# Plot Predicted vs Real Frames
+# -----------------------------
+def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
+    # Get a batch from the dataloader
+    batch = next(iter(dataloader))
+    ca_batch, video_batch = batch
+    ca_batch = ca_batch.to(device)
+    video_batch = video_batch.to(device)
+    
+    # Get model predictions
+    with torch.no_grad():
+        recon, _, _ = model(ca_batch)
+
+    # Plot the first n_samples predicted vs real frames
+    for i in range(min(n_samples, ca_batch.size(0))):
+        true_frame = video_batch[i].cpu().numpy().squeeze()
+        pred_frame = recon[i].cpu().numpy().squeeze()
+
+        fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+        axes[0].imshow(true_frame, cmap='gray')
+        axes[0].set_title(f"True Frame {i+1}")
+        axes[0].axis('off')
+
+        axes[1].imshow(pred_frame, cmap='gray')
+        axes[1].set_title(f"Predicted Frame {i+1}")
+        axes[1].axis('off')
+
+        plt.savefig(os.path.join(output_dir, f'frame_{i+1}_true_vs_pred.png'))
+        plt.close()
+
+    print(f"Saved predicted vs real frame images to {output_dir}")
+
+# -----------------------------
+# Main function for running the visualization
+# -----------------------------
+def main():
+    # Paths
+    model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/conv_vae_mouse_1.pth'
+    h5_file_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.h5'
+    video_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.AVI'
+    output_dir = PROJECT_ROOT / 'CLNS/outputs/plots'
+
+    # Load dataset
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None)
+    test_loader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=True, num_workers=4)
+
+    # Device setup
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # Load model
+    model = load_model(model_path).to(device)
+
+    # Plot Embedding Space (t-SNE)
+    plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
+
+    # Plot Predicted vs Real Frames
+    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
+
+if __name__ == "__main__":
+    main()

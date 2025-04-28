@@ -2,7 +2,9 @@ import os
 import sys
 from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.append(str(PROJECT_ROOT))  # Add the project root to the system path
+# CLNS_DIR points to /home/jkaatz/project/CLNS
+CLNS_DIR = PROJECT_ROOT / 'CLNS'
+sys.path.insert(0, str(CLNS_DIR))
 
 import h5py
 import torch
@@ -71,6 +73,9 @@ def validate(model, dataloader, criterion, device):
 # Main script
 # -----------------------------
 def main():
+
+    train_losses = []
+    val_losses = []
     # Parameters
     h5_file_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.h5'
     video_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.AVI'
@@ -80,7 +85,7 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 10
+    epochs = 25
     learning_rate = 1e-3
     latent_dim = 128
     val_split = 0.2
@@ -114,10 +119,17 @@ def main():
         val_loss = validate(model, val_loader, criterion, device)
         print(f"Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f}")
 
+        #add the losses to the lists
+        train_losses.append(train_loss)
+        val_losses.append(val_loss)
+
     # Save the model
     torch.save(model.state_dict(), model_save_path)
     print(f"Model saved to {model_save_path}")
-
+    # Save the losses
+    loss_save_path = PROJECT_ROOT / 'CLNS/outputs/model_states/losses_mouse_1.npz'
+    np.savez(loss_save_path, train_losses=train_losses, val_losses=val_losses)
+    print(f"Losses saved to {loss_save_path}")
 
 if __name__ == "__main__":
     main()

@@ -145,3 +145,4 @@ outputs/**
 # But do not ignore subdirectories themselves (allow keeping folder structure)
 !outputs/**/
 !outputs/**/*.gitkeep
+outputs/model_states/conv_vae_mouse_1.pth

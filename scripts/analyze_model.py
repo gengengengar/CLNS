@@ -38,6 +38,7 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
     labels = []
 
     with torch.no_grad():
+        print(f"enumerate(dataloader): {enumerate(dataloader)}")
         for i, (ca_batch, video_batch) in enumerate(dataloader):
             if i >= n_samples: break
             ca_batch = ca_batch.to(device)

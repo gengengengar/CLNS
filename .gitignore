@@ -139,9 +139,9 @@ cython_debug/
 
 #test folder 
 test/
-# Ignore everything in outputs
-outputs/*
+# Ignore all files and folders under outputs/
+outputs/**
 
-# But do not ignore subdirectories
+# But do not ignore subdirectories themselves (allow keeping folder structure)
 !outputs/**/
 !outputs/**/*.gitkeep

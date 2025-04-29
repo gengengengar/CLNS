@@ -251,13 +251,13 @@ class CaVideoPairedDataset(Dataset):
         ca_frame = self.ca_frames[idx]
         ca_frame /= ca_frame.max() if ca_frame.max() > 0 else 1  # Normalize
 
-        video_frame = self.video_frames[idx]
+        video_frame = self.video_frames[idx].astype(np.float32)  # Cast to float first
+        video_frame /= video_frame.max() if video_frame.max() > 0 else 1.0
 
         # Apply transforms
         ca_tensor = (self.ca_transform or self.default_ca_transform)(ca_frame)
         video_tensor = (self.video_transform or self.default_video_transform)(video_frame)
 
-        print(f"[DEBUG] CA frame shape: {ca_tensor.shape}, Video frame shape: {video_tensor.shape}")
         return ca_tensor, video_tensor
 
 

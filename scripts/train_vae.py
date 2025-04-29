@@ -85,7 +85,7 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 25
+    epochs = 40
     learning_rate = 1e-3
     latent_dim = 128
     val_split = 0.2

@@ -89,7 +89,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
     print(f"mean pixel-wise variance across the batch tensor: {mean_batch_pixel_variance}")
 
     #compute the background
-    true_frames
+    
     # Plot the first n_samples predicted vs real frames
     for i in range(min(n_samples, ca_batch.size(0))):
         true_frame = video_batch[i].cpu().numpy().squeeze()
@@ -123,7 +123,7 @@ def main():
     output_dir = PROJECT_ROOT / 'CLNS/outputs/plots'
 
     # Load dataset
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=True)
     test_loader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=True, num_workers=4)
 
     # Device setup
@@ -136,7 +136,7 @@ def main():
     #plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
 
     # Plot Predicted vs Real Frames
-    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=15)
+    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
 
 if __name__ == "__main__":
     main()

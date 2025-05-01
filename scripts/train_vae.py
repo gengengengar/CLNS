@@ -97,7 +97,7 @@ def main():
     print(f"Using device: {device}")
 
     # Dataset & Dataloaders
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=True)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
     # for now, we will use the same dataset for training and validation

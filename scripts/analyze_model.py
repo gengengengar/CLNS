@@ -12,7 +12,7 @@ import numpy as np
 from sklearn.manifold import TSNE
 from src.models.vae import ConvVAE
 from src.data.loader import CaVideoPairedDataset
-
+from src.data.tools import normalize
 
 # -----------------------------
 # Load the trained model
@@ -70,6 +70,7 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
 # Plot Predicted vs Real Frames
 # -----------------------------
 def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
+    print(f"recieved n_samples: {n_samples}")
     # Get a batch from the dataloader
     batch = next(iter(dataloader))
     ca_batch, video_batch = batch
@@ -80,6 +81,15 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
     with torch.no_grad():
         recon, _, _ = model(ca_batch)
     recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
+    batch_pixel_variance = video_batch.var(dim=0)
+
+    mean_recon_pixel_variance = recon_pixel_variance.mean().item()
+    mean_batch_pixel_variance = batch_pixel_variance.mean().item()
+    print(f"mean pixel-wise variance across the recon tensor: {mean_recon_pixel_variance}")
+    print(f"mean pixel-wise variance across the batch tensor: {mean_batch_pixel_variance}")
+
+    #compute the background
+        recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
     batch_pixel_variance = ca_batch.var(dim=0)
 
     mean_recon_pixel_variance = recon_pixel_variance.mean().item()
@@ -91,6 +101,9 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
     for i in range(min(n_samples, ca_batch.size(0))):
         true_frame = video_batch[i].cpu().numpy().squeeze()
         pred_frame = recon[i].cpu().numpy().squeeze()
+
+        print(f"[DEBUG] true_frame min/max: {true_frame.min()}/{true_frame.max()}")
+        print(f"[DEBUG] pred_frame min/max: {pred_frame.min()}/{pred_frame.max()}")
 
         fig, axes = plt.subplots(1, 2, figsize=(10, 5))
         axes[0].imshow(true_frame, cmap='gray')
@@ -117,7 +130,7 @@ def main():
     output_dir = PROJECT_ROOT / 'CLNS/outputs/plots'
 
     # Load dataset
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=True)
     test_loader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=True, num_workers=4)
 
     # Device setup

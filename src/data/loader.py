@@ -252,9 +252,8 @@ class CaVideoPairedDataset(Dataset):
         ca_frame /= ca_frame.max() if ca_frame.max() > 0 else 1  # Normalize
 
         video_frame = self.video_frames[idx].astype(np.float32)  # Cast to float first
-        video_frame /= video_frame.max() if video_frame.max() > 0 else 1.0
-
-        # Apply transforms
+        video_frame /= 255.0 # normalize by 255.0 (grayscale) to have a globally unified scale
+        
         ca_tensor = (self.ca_transform or self.default_ca_transform)(ca_frame)
         video_tensor = (self.video_transform or self.default_video_transform)(video_frame)
 

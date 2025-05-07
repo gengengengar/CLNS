@@ -22,10 +22,10 @@ from src.data.loader import CaVideoPairedDataset
 # -----------------------------
 def vae_loss(recon_x, x, mu, logvar):
     # Reconstruction loss
-    recon_loss = F.mse_loss(recon_x, x, reduction='sum')
+    recon_loss = F.mse_loss(recon_x, x, reduction='mean')
     # KL Divergence loss
-    kl_loss = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
-    return recon_loss + kl_loss / x.size(0)  # average over batch size
+    kl_loss = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
+    return recon_loss + kl_loss 
 
 # -----------------------------
 # Training Loop
@@ -97,7 +97,7 @@ def main():
     print(f"Using device: {device}")
 
     # Dataset & Dataloaders
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=True)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
     # for now, we will use the same dataset for training and validation

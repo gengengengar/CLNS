@@ -79,6 +79,13 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
     # Get model predictions
     with torch.no_grad():
         recon, _, _ = model(ca_batch)
+    recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
+    batch_pixel_variance = ca_batch.var(dim=0)
+
+    mean_recon_pixel_variance = recon_pixel_variance.mean().item()
+    mean_batch_pixel_variance = batch_pixel_variance.mean().item()
+    print(f"mean pixel-wise variance across the recon tensor: {mean_recon_pixel_variance}")
+    print(f"mean pixel-wise variance across the batch tensor: {mean_batch_pixel_variance}")
 
     # Plot the first n_samples predicted vs real frames
     for i in range(min(n_samples, ca_batch.size(0))):
@@ -120,10 +127,10 @@ def main():
     model = load_model(model_path).to(device)
 
     # Plot Embedding Space (t-SNE)
-    plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
+    #plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
 
     # Plot Predicted vs Real Frames
-    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
+    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=1)
 
 if __name__ == "__main__":
     main()

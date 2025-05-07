@@ -3,6 +3,13 @@ def normalize(frame):
     return (frame - frame.min() / frame.max() - frame.min() + 1e-8)
 
 def diff(video_data):
+
+    ###########################
+    #
+    #   Input np video array 
+    #   output np video array of differences between consecutive frames
+    # 
+    ###########################
     print(f"Original video shape: {video_data.shape}")  # (T, H, W)
     video_data = video_data.astype(np.float32)
     # Set all values above a certain threshold to 0

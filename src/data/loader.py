@@ -219,25 +219,33 @@ class CaVideoPairedDataset(Dataset):
         video_data = load_video_to_array(video_path, target_resolution=(128, 128))
         video_data = video_data[::2]
         if self.diffs:
-            print("Applying Gaussian blur and frame differencing to video frames...")
+            print(f"Original video shape: {video_data.shape}")  # (T, H, W)
+            video_data = video_data.astype(np.float32)
+            # Set all values above a certain threshold to 0
+
+            # Apply Gaussian blur before differencing
+            print("Applying Gaussian blur and frame differencing...")
             video_data_blurred = np.array([
                 cv2.GaussianBlur(frame, (3, 3), 0) for frame in video_data
             ])
 
-            diff_data = video_data_blurred[1:] - video_data_blurred[:-1]
+            # Frame differencing
 
-            # Optionally: take absolute difference if you don’t care about direction
+            diff_data = np.abs(video_data[1:] - video_data[:-1])
+
+            # Optional: absolute difference
             # diff_data = np.abs(diff_data)
 
-            # Normalize to range [-1, 1]
+            # Normalize to [-1, 1]
             max_val = np.max(np.abs(diff_data))
             if max_val > 0:
                 diff_data = diff_data / max_val
 
-            video_data = diff_data.astype(np.float32)
+            print(f"Diff video shape: {diff_data.shape}")
+            print(f"Diff min/max: {diff_data.min():.3f} / {diff_data.max():.3f}")
 
             # Align calcium frames
-            self.ca_frames = self.ca_frames[1:]
+            self.ca_frames = self.ca_frames[:-1]
         else:
             # Normalize full video frames
             video_data = video_data.astype(np.float32) / 255.0

@@ -89,7 +89,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
     print(f"mean pixel-wise variance across the batch tensor: {mean_batch_pixel_variance}")
 
     #compute the background
-        recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
+    recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
     batch_pixel_variance = ca_batch.var(dim=0)
 
     mean_recon_pixel_variance = recon_pixel_variance.mean().item()
@@ -143,7 +143,7 @@ def main():
     #plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
 
     # Plot Predicted vs Real Frames
-    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=1)
+    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
 
 if __name__ == "__main__":
     main()

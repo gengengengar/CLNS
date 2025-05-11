@@ -198,7 +198,7 @@ class CalciumImagingDataset(Dataset):
 # -----------------------------
 
 class CaVideoPairedDataset(Dataset):
-    def __init__(self, ca_h5_path, video_path, time_steps=None, ca_transform=None, video_transform=None, diffs=False):
+    def __init__(self, ca_h5_path, video_path, time_steps=None, ca_transform=None, video_transform=None, diffs=True):
         self.ca_transform = ca_transform
         self.video_transform = video_transform
         self.diffs = diffs
@@ -219,7 +219,7 @@ class CaVideoPairedDataset(Dataset):
         video_data = load_video_to_array(video_path, target_resolution=(128, 128))
         video_data = video_data[::2]
         if self.diffs:
-            print(f"Original video shape: {video_data.shape}")  # (T, H, W)
+            print(f"We're about to diff! video_data.shape: {video_data.shape}")  # (T, H, W)
             video_data = video_data.astype(np.float32)
             # Set all values above a certain threshold to 0
 
@@ -231,7 +231,7 @@ class CaVideoPairedDataset(Dataset):
 
             # Frame differencing
 
-            diff_data = np.abs(video_data[1:] - video_data[:-1])
+            diff_data = np.abs(video_data_blurred[1:] - video_data_blurred[:-1])
 
             # Optional: absolute difference
             # diff_data = np.abs(diff_data)
@@ -243,7 +243,7 @@ class CaVideoPairedDataset(Dataset):
 
             print(f"Diff video shape: {diff_data.shape}")
             print(f"Diff min/max: {diff_data.min():.3f} / {diff_data.max():.3f}")
-
+            video_data = diff_data
             # Align calcium frames
             self.ca_frames = self.ca_frames[:-1]
         else:

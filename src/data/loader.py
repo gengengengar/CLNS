@@ -198,9 +198,10 @@ class CalciumImagingDataset(Dataset):
 # -----------------------------
 
 class CaVideoPairedDataset(Dataset):
-    def __init__(self, ca_h5_path, video_path, time_steps=None, ca_transform=None, video_transform=None):
+    def __init__(self, ca_h5_path, video_path, time_steps=None, ca_transform=None, video_transform=None, diffs=True):
         self.ca_transform = ca_transform
         self.video_transform = video_transform
+        self.diffs = diffs
 
         # Load and process calcium frames
         with h5py.File(ca_h5_path, 'r') as f:
@@ -216,8 +217,40 @@ class CaVideoPairedDataset(Dataset):
 
         # Load and process video frames
         video_data = load_video_to_array(video_path, target_resolution=(128, 128))
-        video_data = video_data[::2] # Downsample to match calcium frames
-        print(f"video data shape: {video_data.shape}")
+        video_data = video_data[::2]
+        if self.diffs:
+            print(f"We're about to diff! video_data.shape: {video_data.shape}")  # (T, H, W)
+            video_data = video_data.astype(np.float32)
+            # Set all values above a certain threshold to 0
+
+            # Apply Gaussian blur before differencing
+            print("Applying Gaussian blur and frame differencing...")
+            video_data_blurred = np.array([
+                cv2.GaussianBlur(frame, (3, 3), 0) for frame in video_data
+            ])
+
+            # Frame differencing
+
+            diff_data = np.abs(video_data_blurred[1:] - video_data_blurred[:-1])
+
+            # Optional: absolute difference
+            # diff_data = np.abs(diff_data)
+
+            # Normalize to [-1, 1]
+            max_val = np.max(np.abs(diff_data))
+            if max_val > 0:
+                diff_data = diff_data / max_val
+
+            print(f"Diff video shape: {diff_data.shape}")
+            print(f"Diff min/max: {diff_data.min():.3f} / {diff_data.max():.3f}")
+            video_data = diff_data
+            # Align calcium frames
+            self.ca_frames = self.ca_frames[:-1]
+        else:
+            # Normalize full video frames
+            video_data = video_data.astype(np.float32) / 255.0
+
+        self.video_frames = video_data
 
 
         # Match the lengths of the two datasets
@@ -231,6 +264,7 @@ class CaVideoPairedDataset(Dataset):
             self.ca_frames = self.ca_frames[:min_len]
             self.video_frames = video_data[:min_len]
 
+        
         print(f"Final matched frame count: {len(self.ca_frames)}")
         # Default transforms
         self.default_ca_transform = T.Compose([
@@ -251,8 +285,7 @@ class CaVideoPairedDataset(Dataset):
         ca_frame = self.ca_frames[idx]
         ca_frame /= ca_frame.max() if ca_frame.max() > 0 else 1  # Normalize
 
-        video_frame = self.video_frames[idx].astype(np.float32)  # Cast to float first
-        video_frame /= 255.0 # normalize by 255.0 (grayscale) to have a globally unified scale
+        video_frame = self.video_frames[idx].astype(np.float32)  # Cast to float
         
         ca_tensor = (self.ca_transform or self.default_ca_transform)(ca_frame)
         video_tensor = (self.video_transform or self.default_video_transform)(video_frame)

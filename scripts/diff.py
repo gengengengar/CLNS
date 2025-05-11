@@ -28,7 +28,7 @@ video_data_blurred = np.array([
 # Frame differencing
 
 diff_data = np.abs(video_data[1:] - video_data[:-1])
-
+diff_data[diff_data < 2] = 0
 # Optional: absolute difference
 # diff_data = np.abs(diff_data)
 
@@ -41,7 +41,7 @@ print(f"Diff video shape: {diff_data.shape}")
 print(f"Diff min/max: {diff_data.min():.3f} / {diff_data.max():.3f}")
 
 # ---- Visualization ----
-n_samples = 5
+n_samples = 1
 for i in range(n_samples):
     diff_frame = diff_data[i]
     original_frame_1 = video_data[i]
@@ -70,6 +70,6 @@ for i in range(n_samples):
     plt.tight_layout()
     output_path = os.path.join(output_dir, f'frame_{i+1}_comparison.png')
     print(f"Saving plot to {output_path}")
-    plt.show()
+    #plt.show()
     plt.savefig(output_path)
     plt.close()

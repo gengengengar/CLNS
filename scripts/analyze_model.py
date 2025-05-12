@@ -37,27 +37,44 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
     latents = []
     labels = []
 
+    total_samples = 0
     with torch.no_grad():
-        print(f"enumerate(dataloader): {enumerate(dataloader)}")
-        for i, (ca_batch, video_batch) in enumerate(dataloader):
-            if i >= n_samples: break
+        for ca_batch, video_batch in dataloader:
+            if total_samples >= n_samples: break
             ca_batch = ca_batch.to(device)
             # Get the latent space (mu)
             recon, mu, logvar = model(ca_batch)
             latents.append(mu.cpu().numpy())
-            labels.append(video_batch.cpu().numpy())  # For visualization later if needed
+            labels.append(video_batch.cpu().numpy())
+            total_samples += ca_batch.size(0)  # Increment by the number of samples in the batch
 
+    # Concatenate latents
     latents = np.concatenate(latents, axis=0)
+    print(f"Latents shape: {latents.shape}")
+    # Debugging: Check for unique rows in latents
+    unique_latents = np.unique(latents, axis=0)
+    print(f"Number of unique latents: {unique_latents.shape[0]} out of {latents.shape[0]}")
+    print(f"Latents min/max: {latents.min()}, {latents.max()}")
+
+
+
+
+
 
     # Reduce to 2D using t-SNE
     tsne = TSNE(n_components=2, n_iter=300, perplexity=50, learning_rate=100, random_state=42)
-    embeddings_2d = tsne.fit_transform(latents)  # Your high-dimensional data
+    embeddings_2d = tsne.fit_transform(latents)
+    print(f"t-SNE embeddings shape: {embeddings_2d.shape}")
 
-    reduced_latents = tsne.fit_transform(latents)
+    # Debugging: Check for unique rows in embeddings_2d
+    unique_embeddings = np.unique(embeddings_2d, axis=0)
+    print(f"t-SNE embeddings shape: {embeddings_2d.shape}")
+    print(f"Number of unique points in t-SNE embeddings: {unique_embeddings.shape[0]}")
+
 
     # Plot
     plt.figure(figsize=(8, 6))
-    plt.scatter(reduced_latents[:, 0], reduced_latents[:, 1], c='blue', alpha=0.5)
+    plt.scatter(embeddings_2d[:, 0], embeddings_2d[:, 1], c='blue', alpha=0.5)
     plt.title('Latent Space Embedding (t-SNE)')
     plt.xlabel('t-SNE Component 1')
     plt.ylabel('t-SNE Component 2')
@@ -140,10 +157,10 @@ def main():
     model = load_model(model_path).to(device)
 
     # Plot Embedding Space (t-SNE)
-    #plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
+    plot_embedding_space(model, test_loader, device, output_dir, n_samples=5000)
 
     # Plot Predicted vs Real Frames
-    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
+    #plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
 
 if __name__ == "__main__":
     main()

@@ -4,7 +4,7 @@
 #SBATCH --error=embedding_animation_error.log
 #SBATCH --partition=smp 
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
+#SBATCH --mem=32G
 #SBATCH --time=00:10:00
 #SBATCH -A ag-nawrot
 
@@ -12,4 +12,4 @@
 source /home/jkaatz/project/CLNS/.venv/bin/activate  
 
 # Run script
-python embedding_animation.py
+python analyze_video.py

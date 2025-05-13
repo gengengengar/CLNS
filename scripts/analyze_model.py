@@ -27,6 +27,8 @@ def load_model(model_path, latent_dim=128, device=None):
     model.load_state_dict(torch.load(model_path, map_location=device))
     model.to(device)  # Ensure the model is on the right device
     model.eval()
+
+
     return model
 
 # -----------------------------
@@ -44,6 +46,12 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
             ca_batch = ca_batch.to(device)
             # Get the latent space (mu)
             recon, mu, logvar = model(ca_batch)
+
+            encoder_output = model.encoder(ca_batch)
+            print(f"Encoder output shape: {encoder_output.shape}")
+            print(f"Encoder output min/max: {encoder_output.min().item()}, {encoder_output.max().item()}")
+            print(f"Encoder output mean: {encoder_output.mean().item()}")
+
             latents.append(mu.cpu().numpy())
             labels.append(video_batch.cpu().numpy())
             total_samples += ca_batch.size(0)  # Increment by the number of samples in the batch
@@ -57,7 +65,13 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
     print(f"Latents min/max: {latents.min()}, {latents.max()}")
 
 
-
+    for name, param in model.named_parameters():
+        if param.requires_grad:
+            print(f"{name} - mean: {param.data.mean().item()}, std: {param.data.std().item()}")
+            break
+    print(f"ca_batch shape: {ca_batch.shape}")
+    print(f"ca_batch min/max: {ca_batch.min().item()}, {ca_batch.max().item()}")
+    print(f"ca_batch mean: {ca_batch.mean().item()}")
 
 
 

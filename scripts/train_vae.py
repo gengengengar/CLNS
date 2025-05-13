@@ -27,6 +27,12 @@ def vae_loss(recon_x, x, mu, logvar):
     kl_loss = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
     return recon_loss + kl_loss 
 
+def log_weights(model, epoch):
+    print(f"Epoch {epoch} - Weight Statistics:")
+    for name, param in model.named_parameters():
+        if param.requires_grad:
+            print(f"   {name}: mean={param.data.mean().item():.6f}, std={param.data.std().item():.6f}")
+
 # -----------------------------
 # Training Loop
 # -----------------------------
@@ -37,14 +43,20 @@ def train(model, dataloader, criterion, optimizer, device):
         ca_batch = ca_batch.to(device)
         video_batch = video_batch.to(device)
         recon, mu, logvar = model(ca_batch)
-        print(f"we just recieved:")
-        print(f"x_recon.shape: {recon.shape}")
-        print(f"mu.shape: {mu.shape}")
-        print(f"logvar.shape: {logvar.shape}")
+        # print(f"we just recieved:")
+        # print(f"x_recon.shape: {recon.shape}")
+        # print(f"mu.shape: {mu.shape}")
+        # print(f"logvar.shape: {logvar.shape}")
         loss = vae_loss(recon, video_batch, mu, logvar)  # compare the recon of ca_batch to video_batch
         
         optimizer.zero_grad()
         loss.backward()
+
+        #log the gradient statistics
+        for name, param in model.named_parameters():
+            if param.requires_grad and param.grad is not None:
+                print(f"    {name} - grad mean: {param.grad.mean().item():.6f}, grad std: {param.grad.std().item():.6f}")
+
         optimizer.step()
         
         running_loss += loss.item()
@@ -97,7 +109,7 @@ def main():
     print(f"Using device: {device}")
 
     # Dataset & Dataloaders
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=True)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=False)
     val_size = int(len(dataset) * val_split)
     train_size = len(dataset) - val_size
     # for now, we will use the same dataset for training and validation
@@ -118,6 +130,9 @@ def main():
         train_loss = train(model, train_loader, criterion, optimizer, device)
         val_loss = validate(model, val_loader, criterion, device)
         print(f"Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f}")
+
+        #log the weights of the epoch
+        log_weights(model, epoch)
 
         #add the losses to the lists
         train_losses.append(train_loss)

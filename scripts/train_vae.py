@@ -13,7 +13,7 @@ import numpy as np
 from torch.utils.data import Dataset, DataLoader, random_split
 from torchvision import transforms
 from tqdm import tqdm
-
+import imageio
 from src.models.vae import ConvVAE
 from src.data.loader import CaVideoPairedDataset
 
@@ -26,12 +26,6 @@ def vae_loss(recon_x, x, mu, logvar):
     # KL Divergence loss
     kl_loss = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
     return recon_loss + kl_loss 
-
-def log_weights(model, epoch):
-    print(f"Epoch {epoch} - Weight Statistics:")
-    for name, param in model.named_parameters():
-        if param.requires_grad:
-            print(f"   {name}: mean={param.data.mean().item():.6f}, std={param.data.std().item():.6f}")
 
 # -----------------------------
 # Training Loop
@@ -47,15 +41,10 @@ def train(model, dataloader, criterion, optimizer, device):
         # print(f"x_recon.shape: {recon.shape}")
         # print(f"mu.shape: {mu.shape}")
         # print(f"logvar.shape: {logvar.shape}")
-        loss = vae_loss(recon, video_batch, mu, logvar)  # compare the recon of ca_batch to video_batch
+        loss = vae_loss(recon, ca_batch, mu, logvar)  # compare the recon of ca_batch to video_batch
         
         optimizer.zero_grad()
         loss.backward()
-
-        #log the gradient statistics
-        for name, param in model.named_parameters():
-            if param.requires_grad and param.grad is not None:
-                print(f"    {name} - grad mean: {param.grad.mean().item():.6f}, grad std: {param.grad.std().item():.6f}")
 
         optimizer.step()
         
@@ -76,7 +65,7 @@ def validate(model, dataloader, criterion, device):
             recon, mu, logvar = model(ca_batch)
 
 
-            loss = vae_loss(recon, video_batch, mu, logvar)  # use custom loss function for VAE
+            loss = vae_loss(recon, ca_batch, mu, logvar)  # use custom loss function for VAE
             running_loss += loss.item()
     return running_loss / len(dataloader)
 
@@ -97,11 +86,11 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 40
-    learning_rate = 1e-3
+    epochs = 30
+    learning_rate = 0.2e-4
     latent_dim = 128
     val_split = 0.2
-    model_save_path = PROJECT_ROOT / 'CLNS/outputs/model_states/conv_vae_mouse_1.pth'
+    model_save_path = PROJECT_ROOT / 'CLNS/outputs/model_states/intra_conv_vae_mouse_1.pth'
     os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
 
 
@@ -116,7 +105,7 @@ def main():
     # also, val and train gets shuffled randomly
     train_dataset, val_dataset = random_split(dataset, [train_size, val_size])
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=True, num_workers=4)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=4)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=4)
 
     # Model, Loss, Optimizer
@@ -131,8 +120,6 @@ def main():
         val_loss = validate(model, val_loader, criterion, device)
         print(f"Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f}")
 
-        #log the weights of the epoch
-        log_weights(model, epoch)
 
         #add the losses to the lists
         train_losses.append(train_loss)

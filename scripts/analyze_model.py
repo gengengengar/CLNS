@@ -113,16 +113,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
         recon, _, _ = model(ca_batch)
     recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
     batch_pixel_variance = video_batch.var(dim=0)
-
-    mean_recon_pixel_variance = recon_pixel_variance.mean().item()
-    mean_batch_pixel_variance = batch_pixel_variance.mean().item()
-    print(f"mean pixel-wise variance across the recon tensor: {mean_recon_pixel_variance}")
-    print(f"mean pixel-wise variance across the batch tensor: {mean_batch_pixel_variance}")
-
-    #compute the background
-    recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
-    batch_pixel_variance = ca_batch.var(dim=0)
-
+    
     mean_recon_pixel_variance = recon_pixel_variance.mean().item()
     mean_batch_pixel_variance = batch_pixel_variance.mean().item()
     print(f"mean pixel-wise variance across the recon tensor: {mean_recon_pixel_variance}")
@@ -130,7 +121,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
 
     # Plot the first n_samples predicted vs real frames
     for i in range(min(n_samples, ca_batch.size(0))):
-        true_frame = video_batch[i].cpu().numpy().squeeze()
+        true_frame = ca_batch[i].cpu().numpy().squeeze()
         pred_frame = recon[i].cpu().numpy().squeeze()
 
         print(f"[DEBUG] true_frame min/max: {true_frame.min()}/{true_frame.max()}")
@@ -155,7 +146,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
 # -----------------------------
 def main():
     # Paths
-    model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/conv_vae_mouse_1.pth'
+    model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/intra_conv_vae_mouse_1.pth'
     h5_file_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.h5'
     video_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.AVI'
     output_dir = PROJECT_ROOT / 'CLNS/outputs/plots'
@@ -171,10 +162,10 @@ def main():
     model = load_model(model_path).to(device)
 
     # Plot Embedding Space (t-SNE)
-    plot_embedding_space(model, test_loader, device, output_dir, n_samples=5000)
+    #plot_embedding_space(model, test_loader, device, output_dir, n_samples=5000)
 
     # Plot Predicted vs Real Frames
-    #plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
+    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
 
 if __name__ == "__main__":
     main()

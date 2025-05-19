@@ -19,7 +19,7 @@ plt.plot(epochs, train_losses, label='Training Loss', marker='o')
 plt.plot(epochs, val_losses, label='Validation Loss', marker='s')
 plt.xlabel('Epoch')
 plt.ylabel('Loss')
-plt.title('Learning Curve: Training vs Validation Loss')
+plt.title('Learning Curve: CA -> CA prediction')
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
@@ -28,6 +28,7 @@ plt.tight_layout()
 save_dir = PROJECT_ROOT / 'CLNS/outputs/plots'
 save_dir.mkdir(parents=True, exist_ok=True)  # make sure directory exists
 save_path = save_dir / 'loss_curve_mouse_1.png'
+
 plt.savefig(save_path)
 
 print(f"Loss curve saved to {save_path}")

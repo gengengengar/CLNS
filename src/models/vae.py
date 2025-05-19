@@ -8,18 +8,23 @@ class ConvVAE(nn.Module):
         # Encoder
         self.encoder = nn.Sequential(
             nn.Conv2d(1, 32, 4, stride=2, padding=1),   # 128x128 -> 64x64
+            nn.BatchNorm2d(32),
             nn.ReLU(),
 
             nn.Conv2d(32, 32, 4, stride=1, padding=1),  # Intermediate conv 64x64 -> 64x64
+            nn.BatchNorm2d(32),
             nn.ReLU(),
 
             nn.Conv2d(32, 64, 4, stride=2, padding=1),  # 64x64 -> 32x32
+            nn.BatchNorm2d(64),
             nn.ReLU(),
 
             nn.Conv2d(64, 64, 4, stride=1, padding=1),  #intermediate conv
+            nn.BatchNorm2d(64),
             nn.ReLU(),
 
             nn.Conv2d(64, 128, 4, stride=2, padding=1), # 32x32 -> 16x16
+            nn.BatchNorm2d(128),
             nn.ReLU(),
             nn.Flatten(),   # turn 16x16 filters into 1D vector
         )
@@ -35,19 +40,23 @@ class ConvVAE(nn.Module):
         # Decoder
         self.decoder_fc = nn.Linear(latent_dim, self.flattened_size)
         self.decoder = nn.Sequential(
-            nn.ConvTranspose2d(128, 64, 4, stride=2, padding=1), # 16x16 -> 32x32
+            nn.ConvTranspose2d(128, 64, 4, stride=2, padding=1), # 128->64
+            nn.BatchNorm2d(64),
             nn.ReLU(),
 
-            nn.ConvTranspose2d(64, 64, 4, stride=1, padding=1), # intermediate conv 32x32 -> 32x32
+            nn.ConvTranspose2d(64, 64, 4, stride=1, padding=1), # intermediate conv 64->64
+            nn.BatchNorm2d(64),
             nn.ReLU(),
 
-            nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1, output_padding=1),  # 32x32 -> 64x64
+            nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1, output_padding=1),  #  64x64 -> 32x32
+            nn.BatchNorm2d(32),
             nn.ReLU(),
 
-            nn.ConvTranspose2d(32, 32, 4, stride=1, padding=1), # intermediate conv 64x64 -> 64x64
+            nn.ConvTranspose2d(32, 32, 4, stride=1, padding=1), # intermediate conv 32->32
+            nn.BatchNorm2d(32),
             nn.ReLU(),
 
-            nn.ConvTranspose2d(32, 1, 4, stride=2, padding=1),   # 64x64 -> 128x128
+            nn.ConvTranspose2d(32, 1, 4, stride=2, padding=1),   # 32->1
             nn.Sigmoid()
         )
 

@@ -149,17 +149,17 @@ def main():
     model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/intra_conv_vae_mouse_1.pth'
     h5_file_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.h5'
     video_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.AVI'
-    output_dir = PROJECT_ROOT / 'CLNS/outputs/plots'
+    output_dir = model_path.parent
 
     # Load dataset
-    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=True)
+    dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=False)
     test_loader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=True, num_workers=4)
 
     # Device setup
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     # Load model
-    model = load_model(model_path).to(device)
+    model = load_model(model_path, device=device)
 
     # Plot Embedding Space (t-SNE)
     #plot_embedding_space(model, test_loader, device, output_dir, n_samples=5000)

@@ -86,12 +86,19 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 150
+    epochs = 1
     learning_rate = 1e-6
     latent_dim = 128
     val_split = 0.2
-    model_save_path = PROJECT_ROOT / 'CLNS/outputs/model_states/intra_conv_vae_mouse_1.pth'
+    #create a run name
+    run_name = f"lr{learning_rate:.0e}_ep{epochs}_ld{latent_dim}"
+    #handle directory for the current run
+    run_output_dir = PROJECT_ROOT / f'CLNS/outputs/model_states/{run_name}'
+    #final paths for the run for losses and model
+    model_save_path = run_output_dir / 'model.pth'
+    loss_save_path = run_output_dir / 'losses.npz'
     os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
+    os.makedirs(os.path.dirname(loss_save_path), exist_ok=True)
 
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -117,7 +124,7 @@ def main():
     for epoch in range(1, epochs + 1):
         print(f"Epoch {epoch}/{epochs}")
         train_loss = train(model, train_loader, criterion, optimizer, device)
-        val_loss = validate(model, val_loader, criterion, device)
+        val_loss = validate(model, val_loader, criterion, device) 
         print(f"Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f}")
 
 
@@ -129,7 +136,6 @@ def main():
     torch.save(model.state_dict(), model_save_path)
     print(f"Model saved to {model_save_path}")
     # Save the losses
-    loss_save_path = PROJECT_ROOT / 'CLNS/outputs/model_states/losses_mouse_1.npz'
     np.savez(loss_save_path, train_losses=train_losses, val_losses=val_losses)
     print(f"Losses saved to {loss_save_path}")
 

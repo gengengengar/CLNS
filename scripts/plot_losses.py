@@ -25,7 +25,7 @@ plt.grid(True)
 plt.tight_layout()
 
 # Save the figure
-save_dir = PROJECT_ROOT / 'CLNS/outputs/plots'
+save_dir = loss_file.parent
 save_dir.mkdir(parents=True, exist_ok=True)  # make sure directory exists
 save_path = save_dir / 'loss_curve_mouse_1.png'
 

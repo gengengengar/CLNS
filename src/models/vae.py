@@ -32,7 +32,7 @@ class ConvVAE(nn.Module):
         dummy_input = torch.zeros(1, 1, 128, 128)
         with torch.no_grad():
             dummy_out = self.encoder[:-1](dummy_input)  # everything before Flatten
-            self.feature_shape = dummy_out.shape[1:]    # (C, H, W)
+            self.feature_shape = dummy_out.shape[1:]    # (C, H, W), ignore batch dimension
             self.flattened_size = dummy_out.numel()     # C * H * W
         self.encoder_fc = nn.Linear(self.flattened_size, latent_dim * 2)
         
@@ -69,22 +69,26 @@ class ConvVAE(nn.Module):
         h = self.encoder(x)
         print(f"Encoder output shape: {h.shape}")
         try:
-            self.encoder_fc(h).chunk(2, dim=1)  # split the hidden into the mu and logvar
+            mu, logvar = self.encoder_fc(h).chunk(2, dim=1)  # split the hidden into the mu and logvar
         except RuntimeError as e:
             print(f"Error during chunking: {e}")
             print(f"Hidden shape: {h.shape}")
             raise e
-        mu, logvar = self.encoder_fc(h).chunk(2, dim=1) #split the hidden into the mu and logvar 
+        #mu, logvar = self.encoder_fc(h).chunk(2, dim=1) #split the hidden into the mu and logvar 
         z = self.reparametrization(mu, logvar)
         print(f"z.shape: {z.shape}")
         print(f"self.flattened_size: {self.flattened_size}")
+        
         x_recon = self.decoder_fc(z)
+        print(f"x_recon after decoder_fc: {x_recon.shape}")
         x_recon = x_recon.view(-1, *self.feature_shape)  # dynamic reshape
+        print(f"x_recon after dynamic reshape: {x_recon.shape}")
         x_recon = self.decoder(x_recon)
+        print(f"x_recon after decoder: {x_recon.shape}")
 
         
-        print(f"we're about to pass:")
-        print(f"x_recon.shape: {x_recon.shape}")
-        print(f"mu.shape: {mu.shape}")
-        print(f"logvar.shape: {logvar.shape}")
+        # print(f"we're about to pass:")
+        # print(f"x_recon.shape: {x_recon.shape}")
+        # print(f"mu.shape: {mu.shape}")
+        # print(f"logvar.shape: {logvar.shape}")
         return x_recon, mu, logvar

@@ -86,8 +86,8 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 30
-    learning_rate = 0.2e-4
+    epochs = 150
+    learning_rate = 1e-6
     latent_dim = 128
     val_split = 0.2
     model_save_path = PROJECT_ROOT / 'CLNS/outputs/model_states/intra_conv_vae_mouse_1.pth'
@@ -105,8 +105,8 @@ def main():
     # also, val and train gets shuffled randomly
     train_dataset, val_dataset = random_split(dataset, [train_size, val_size])
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=4)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=4)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=1)
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=1)
 
     # Model, Loss, Optimizer
     model = ConvVAE(latent_dim=latent_dim).to(device)

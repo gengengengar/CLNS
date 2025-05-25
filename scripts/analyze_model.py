@@ -110,7 +110,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
     
     # Get model predictions
     with torch.no_grad():
-        recon, _, _ = model(ca_batch)
+        recon, _, _ = model(video_batch)
     recon_pixel_variance = recon.var(dim=0) # look at the variance across batches
     batch_pixel_variance = video_batch.var(dim=0)
     
@@ -120,8 +120,8 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
     print(f"mean pixel-wise variance across the batch tensor: {mean_batch_pixel_variance}")
 
     # Plot the first n_samples predicted vs real frames
-    for i in range(min(n_samples, ca_batch.size(0))):
-        true_frame = ca_batch[i].cpu().numpy().squeeze()
+    for i in range(min(n_samples, video_batch.size(0))):
+        true_frame = video_batch[i].cpu().numpy().squeeze()
         pred_frame = recon[i].cpu().numpy().squeeze()
 
         print(f"[DEBUG] true_frame min/max: {true_frame.min()}/{true_frame.max()}")
@@ -146,7 +146,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
 # -----------------------------
 def main():
     # Paths
-    model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/intra_conv_vae_mouse_1.pth'
+    model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/lr1e-03_ep50_ld128/model.pth'
     h5_file_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.h5'
     video_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.AVI'
     output_dir = model_path.parent

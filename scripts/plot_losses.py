@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Define the project root
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-loss_file = PROJECT_ROOT / 'CLNS/outputs/model_states/losses_mouse_1.npz'
+loss_file = PROJECT_ROOT / 'CLNS/outputs/model_states/lr1e-03_ep50_ld128/losses.npz'
 
 # Load the loss data
 loss_data = np.load(loss_file)
@@ -19,7 +19,7 @@ plt.plot(epochs, train_losses, label='Training Loss', marker='o')
 plt.plot(epochs, val_losses, label='Validation Loss', marker='s')
 plt.xlabel('Epoch')
 plt.ylabel('Loss')
-plt.title('Learning Curve: CA -> CA prediction')
+plt.title('Learning Curve: video frame -> frame prediction')
 plt.legend()
 plt.grid(True)
 plt.tight_layout()

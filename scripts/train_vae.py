@@ -36,12 +36,12 @@ def train(model, dataloader, criterion, optimizer, device):
     for ca_batch, video_batch in tqdm(dataloader, desc="Training"):
         ca_batch = ca_batch.to(device)
         video_batch = video_batch.to(device)
-        recon, mu, logvar = model(ca_batch)
+        recon, mu, logvar = model(video_batch)
         # print(f"we just recieved:")
         # print(f"x_recon.shape: {recon.shape}")
         # print(f"mu.shape: {mu.shape}")
         # print(f"logvar.shape: {logvar.shape}")
-        loss = vae_loss(recon, ca_batch, mu, logvar)  # compare the recon of ca_batch to video_batch
+        loss = vae_loss(recon, video_batch, mu, logvar)  # compare the recon of ca_batch to video_batch
         
         optimizer.zero_grad()
         loss.backward()
@@ -62,10 +62,10 @@ def validate(model, dataloader, criterion, device):
         for ca_batch, video_batch in tqdm(dataloader, desc="Validation"):
             ca_batch = ca_batch.to(device)
             video_batch = video_batch.to(device)
-            recon, mu, logvar = model(ca_batch)
+            recon, mu, logvar = model(video_batch)
 
 
-            loss = vae_loss(recon, ca_batch, mu, logvar)  # use custom loss function for VAE
+            loss = vae_loss(recon, video_batch, mu, logvar)  # use custom loss function for VAE
             running_loss += loss.item()
     return running_loss / len(dataloader)
 
@@ -86,8 +86,8 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 1
-    learning_rate = 1e-6
+    epochs = 50
+    learning_rate = 1e-3
     latent_dim = 128
     val_split = 0.2
     #create a run name
@@ -98,7 +98,7 @@ def main():
     model_save_path = run_output_dir / 'model.pth'
     loss_save_path = run_output_dir / 'losses.npz'
     os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
-    os.makedirs(os.path.dirname(loss_save_path), exist_ok=True)
+    
 
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -112,7 +112,7 @@ def main():
     # also, val and train gets shuffled randomly
     train_dataset, val_dataset = random_split(dataset, [train_size, val_size])
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=1)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=True, num_workers=1)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, drop_last=True, shuffle=False, num_workers=1)
 
     # Model, Loss, Optimizer

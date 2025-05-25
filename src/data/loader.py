@@ -260,7 +260,7 @@ class CaVideoPairedDataset(Dataset):
             self.video_frames = video_data[:time_steps]
         else:
             # Match the length by trimming to the shorter of the two
-            min_len = min(len(self.ca_frames), len(video_data))
+            min_len = min(len(self.ca_frames), len(self.video_frames))
             self.ca_frames = self.ca_frames[:min_len]
             self.video_frames = video_data[:min_len]
 
@@ -279,7 +279,7 @@ class CaVideoPairedDataset(Dataset):
         ])
 
     def __len__(self):
-        return len(self.ca_frames)
+        return len(self.video_frames)
 
     def __getitem__(self, idx):
         ca_frame = self.ca_frames[idx]

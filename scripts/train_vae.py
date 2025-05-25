@@ -42,7 +42,7 @@ def train(model, dataloader, criterion, optimizer, device):
     for ca_batch, video_batch in tqdm(dataloader, desc="Training"):
         ca_batch = ca_batch.to(device)
         video_batch = video_batch.to(device)
-        recon, mu, logvar = model(ca_batch)
+        recon, mu, logvar = model(video_batch)
         # print(f"we just recieved:")
         # print(f"x_recon.shape: {recon.shape}")
         # print(f"mu.shape: {mu.shape}")

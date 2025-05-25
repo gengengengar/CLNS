@@ -171,10 +171,10 @@ def main():
     model = load_model(model_path).to(device)
 
     # Plot Embedding Space (t-SNE)
-    plot_embedding_space(model, test_loader, device, output_dir, n_samples=5000)
+    #plot_embedding_space(model, test_loader, device, output_dir, n_samples=5000)
 
     # Plot Predicted vs Real Frames
-    #plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
+    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
 
 if __name__ == "__main__":
     main()

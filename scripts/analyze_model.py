@@ -247,7 +247,7 @@ def main():
 
     # Load dataset
     dataset = CaVideoPairedDataset(h5_file_path, video_path, time_steps=None, diffs=False)
-    test_loader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=True, num_workers=4)
+    test_loader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=False, num_workers=4)
 
     # Device setup
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -256,7 +256,7 @@ def main():
     model = load_model(model_path, device=device)
 
     # Plot Embedding Space (t-SNE)
-    plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
+    plot_embedding_space(model, test_loader, device, output_dir, n_samples=2000)
 
     # Plot Predicted vs Real Frames
     #plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=10)

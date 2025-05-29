@@ -146,3 +146,4 @@ outputs/**
 !outputs/**/
 !outputs/**/*.gitkeep
 outputs/model_states/conv_vae_mouse_1.pth
+archive/

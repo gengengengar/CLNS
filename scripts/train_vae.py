@@ -22,9 +22,9 @@ from src.data.loader import CaVideoPairedDataset
 # -----------------------------
 def vae_loss(recon_x, x, mu, logvar):
     # Reconstruction loss
-    recon_loss = F.mse_loss(recon_x, x, reduction='mean')
+    recon_loss = F.mse_loss(recon_x, x, reduction='sum') / x.size(0)
     # KL Divergence loss
-    kl_loss = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
+    kl_loss = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp()) / x.size(0)
     return recon_loss + kl_loss 
 
 # -----------------------------
@@ -33,21 +33,18 @@ def vae_loss(recon_x, x, mu, logvar):
 def train(model, dataloader, criterion, optimizer, device):
     model.train()
     running_loss = 0.0
-    for ca_batch, video_batch in tqdm(dataloader, desc="Training"):
+
+    for ca_batch, video_batch in tqdm(dataloader, desc=f"Training"):
         ca_batch = ca_batch.to(device)
         video_batch = video_batch.to(device)
-        recon, mu, logvar = model(video_batch)
-        # print(f"we just recieved:")
-        # print(f"x_recon.shape: {recon.shape}")
-        # print(f"mu.shape: {mu.shape}")
-        # print(f"logvar.shape: {logvar.shape}")
-        loss = vae_loss(recon, video_batch, mu, logvar)  # compare the recon of ca_batch to video_batch
-        
+        recon, mu, logvar = model(ca_batch)
+
+        loss = vae_loss(recon, video_batch, mu, logvar)
+
         optimizer.zero_grad()
         loss.backward()
-
         optimizer.step()
-        
+
         running_loss += loss.item()
     return running_loss / len(dataloader)
 
@@ -62,7 +59,7 @@ def validate(model, dataloader, criterion, device):
         for ca_batch, video_batch in tqdm(dataloader, desc="Validation"):
             ca_batch = ca_batch.to(device)
             video_batch = video_batch.to(device)
-            recon, mu, logvar = model(video_batch)
+            recon, mu, logvar = model(ca_batch)
 
 
             loss = vae_loss(recon, video_batch, mu, logvar)  # use custom loss function for VAE
@@ -86,9 +83,9 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 50
-    learning_rate = 1e-3
-    latent_dim = 128
+    epochs = 100
+    learning_rate = 1e-4
+    latent_dim = 256
     val_split = 0.2
     #create a run name
     run_name = f"lr{learning_rate:.0e}_ep{epochs}_ld{latent_dim}"

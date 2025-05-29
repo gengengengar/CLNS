@@ -10,14 +10,18 @@ import torch
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.manifold import TSNE
+from sklearn.cluster import DBSCAN
 from src.models.vae import ConvVAE
 from src.data.loader import CaVideoPairedDataset
 from src.data.tools import normalize
 
+from PIL import Image
+import imageio
+
 # -----------------------------
 # Load the trained model
 # -----------------------------
-def load_model(model_path, latent_dim=128, device=None):
+def load_model(model_path, latent_dim=256, device=None):
     model = ConvVAE(latent_dim=latent_dim)
     
     # Use map_location to load the model onto CPU if there's no GPU
@@ -38,14 +42,14 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
     # Extract latents from the model
     latents = []
     labels = []
-
+    video_frames = []
     total_samples = 0
     with torch.no_grad():
         for ca_batch, video_batch in dataloader:
             if total_samples >= n_samples: break
             ca_batch = ca_batch.to(device)
             # Get the latent space (mu)
-            recon, mu, logvar = model(ca_batch)
+            _, mu, _ = model(ca_batch)
 
             encoder_output = model.encoder(ca_batch)
             print(f"Encoder output shape: {encoder_output.shape}")
@@ -53,11 +57,13 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
             print(f"Encoder output mean: {encoder_output.mean().item()}")
 
             latents.append(mu.cpu().numpy())
+            video_frames.append(video_batch.cpu().numpy())
             labels.append(video_batch.cpu().numpy())
             total_samples += ca_batch.size(0)  # Increment by the number of samples in the batch
 
     # Concatenate latents
-    latents = np.concatenate(latents, axis=0)
+    latents = np.concatenate(latents, axis=0)[:n_samples]
+    video_frames = np.concatenate(video_frames, axis=0)[:n_samples]
     print(f"Latents shape: {latents.shape}")
     # Debugging: Check for unique rows in latents
     unique_latents = np.unique(latents, axis=0)
@@ -80,10 +86,90 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
     embeddings_2d = tsne.fit_transform(latents)
     print(f"t-SNE embeddings shape: {embeddings_2d.shape}")
 
+
+    #normalizing the tsne 
+    from sklearn.preprocessing import MinMaxScaler
+    scaler = MinMaxScaler()
+    embeddings_norm = scaler.fit_transform(embeddings_2d)
+
+        # ------------------------
+    # Clustering with DBSCAN
+    # ------------------------
+    clustering = DBSCAN(eps=1, min_samples=15).fit(embeddings_2d)
+    cluster_labels = clustering.labels_
+    n_clusters = len(set(cluster_labels)) - (1 if -1 in cluster_labels else 0)
+    print(f"Identified {n_clusters} clusters (excluding noise)")
+
+    # Save cluster-highlighted plots with mean video frames
+    cluster_output_dir = os.path.join(output_dir, 'cluster_summaries')
+    os.makedirs(cluster_output_dir, exist_ok=True)
+
+    for cluster_id in sorted(set(cluster_labels)):
+        if cluster_id == -1:
+            continue  # skip noise
+
+        cluster_mask = cluster_labels == cluster_id
+        other_mask = ~cluster_mask
+
+        # Create figure
+        fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+
+        # Left: t-SNE with cluster highlighted
+        axes[0].scatter(embeddings_norm[other_mask, 0], embeddings_norm[other_mask, 1], c='lightgray', alpha=0.2)
+        axes[0].scatter(embeddings_norm[cluster_mask, 0], embeddings_norm[cluster_mask, 1], c='red', alpha=0.8)
+        axes[0].set_title(f"Cluster {cluster_id} Highlighted")
+        axes[0].axis("off")
+
+        # Right: average video frame of cluster
+        frames = video_frames[cluster_mask]  # shape: (N, 1, H, W)
+        if frames.ndim == 4:
+            frames = frames[:, 0]  # remove channel dim
+
+        mean_frame = frames.mean(axis=0)
+        mean_frame_img = (mean_frame * 255).astype(np.uint8)
+        axes[1].imshow(mean_frame_img, cmap='gray')
+        axes[1].set_title("Mean Frame of Cluster")
+        axes[1].axis("off")
+
+        plt.tight_layout()
+        out_path = os.path.join(cluster_output_dir, f"cluster_{cluster_id}_summary.png")
+        plt.savefig(out_path)
+        plt.close(fig)
+        print(f"Saved cluster summary plot: {out_path}")
+
+    gif_frames = []
+    for i in range(n_samples):
+        fig, axes = plt.subplots(1, 2, figsize=(8, 4))
+
+        # Plot t-SNE with current point highlighted
+        axes[0].scatter(embeddings_norm[:, 0], embeddings_norm[:, 1], c='lightgray', alpha=0.5)
+        axes[0].scatter(embeddings_norm[i, 0], embeddings_norm[i, 1], c='red', s=50)
+        axes[0].set_title("t-SNE Embedding")
+        axes[0].axis('off')
+
+        # Plot corresponding frame
+        frame = video_frames[i][0]  # Assuming shape is (1, H, W)
+        frame_img = (frame * 255).astype(np.uint8)
+        axes[1].imshow(frame_img, cmap='gray')
+        axes[1].set_title("Input Frame")
+        axes[1].axis('off')
+
+        # Save the frame to memory
+        fig.canvas.draw()
+        img = np.frombuffer(fig.canvas.tostring_rgb(), dtype='uint8')
+        img = img.reshape(fig.canvas.get_width_height()[::-1] + (3,))
+        gif_frames.append(Image.fromarray(img))
+        plt.close(fig)
+
+    # Save GIF
+    gif_path = os.path.join(output_dir, 'embedding_frame_alignment.gif')
+    gif_frames[0].save(gif_path, save_all=True, append_images=gif_frames[1:], duration=100, loop=0)
+    print(f"Saved animation GIF at {gif_path}")
+
     # Debugging: Check for unique rows in embeddings_2d
-    unique_embeddings = np.unique(embeddings_2d, axis=0)
-    print(f"t-SNE embeddings shape: {embeddings_2d.shape}")
-    print(f"Number of unique points in t-SNE embeddings: {unique_embeddings.shape[0]}")
+    # unique_embeddings = np.unique(embeddings_2d, axis=0)
+    # print(f"t-SNE embeddings shape: {embeddings_2d.shape}")
+    # print(f"Number of unique points in t-SNE embeddings: {unique_embeddings.shape[0]}")
 
 
     # Plot
@@ -97,6 +183,14 @@ def plot_embedding_space(model, dataloader, device, output_dir, n_samples=500):
 
     print(f"Saved t-SNE embedding space plot at {output_dir}/embedding_space_tsne.png")
 
+    np.savez_compressed(
+        os.path.join(output_dir, "embedding_data.npz"),
+        tsne=embeddings_2d,
+        frames=video_frames,
+        cluster_labels=labels
+    )
+    print(f"saved the embedding and the frames to npz file at {output_dir}/embedding_data.npz")
+    
 # -----------------------------
 # Plot Predicted vs Real Frames
 # -----------------------------
@@ -146,7 +240,7 @@ def plot_predicted_vs_real(model, dataloader, device, output_dir, n_samples=5):
 # -----------------------------
 def main():
     # Paths
-    model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/lr1e-03_ep50_ld128/model.pth'
+    model_path = PROJECT_ROOT / 'CLNS/outputs/model_states/lr1e-04_ep100_ld256/model.pth'
     h5_file_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.h5'
     video_path = PROJECT_ROOT / 'data/mouse_1/OF/ID631_20230729_OF.AVI'
     output_dir = model_path.parent
@@ -162,10 +256,10 @@ def main():
     model = load_model(model_path, device=device)
 
     # Plot Embedding Space (t-SNE)
-    #plot_embedding_space(model, test_loader, device, output_dir, n_samples=5000)
+    plot_embedding_space(model, test_loader, device, output_dir, n_samples=500)
 
     # Plot Predicted vs Real Frames
-    plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=5)
+    #plot_predicted_vs_real(model, test_loader, device, output_dir, n_samples=10)
 
 if __name__ == "__main__":
     main()

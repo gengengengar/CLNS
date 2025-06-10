@@ -1,3 +1,4 @@
+#allow for dynamic naming and directory access
 import os
 import sys
 from pathlib import Path
@@ -6,6 +7,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CLNS_DIR = PROJECT_ROOT / 'CLNS'
 sys.path.insert(0, str(CLNS_DIR))
 
+#all imports regarding training and processing
 import h5py
 import torch
 import torch.nn.functional as F
@@ -16,6 +18,8 @@ from tqdm import tqdm
 import imageio
 from src.models.vae import ConvVAE
 from src.data.loader import CaVideoPairedDataset
+
+import argparse #for multi config training runs
 
 # -----------------------------
 # VAE Loss Function
@@ -66,11 +70,7 @@ def validate(model, dataloader, criterion, device):
             running_loss += loss.item()
     return running_loss / len(dataloader)
 
-
-# -----------------------------
-# Main script
-# -----------------------------
-def main():
+def train_one_run(learning_rate, latent_dim):
 
     train_losses = []
     val_losses = []
@@ -83,10 +83,13 @@ def main():
     else:
         print(f"File does not exist: {h5_file_path}")
     batch_size = 32
-    epochs = 100
-    learning_rate = 1e-4
-    latent_dim = 256
-    val_split = 0.2
+    epochs = 50
+    #learning_rate = 1e-3
+    #latent_dim = 512
+    
+    val_split = 0.2 
+
+    
     #create a run name
     run_name = f"lr{learning_rate:.0e}_ep{epochs}_ld{latent_dim}"
     #handle directory for the current run
@@ -135,6 +138,20 @@ def main():
     # Save the losses
     np.savez(loss_save_path, train_losses=train_losses, val_losses=val_losses)
     print(f"Losses saved to {loss_save_path}")
+
+
+
+# -----------------------------
+# Main script
+# -----------------------------
+def main():
+    learning_rates = [2e-4, 4e-4, 6e-4, 8e-4]
+    latent_dims = [128, 256, 512]
+
+    for lr in learning_rates:
+        for ld in latent_dims:
+            print(f"\nStarting training run with lr={lr}, latent_dim={ld}")
+            train_one_run(learning_rate=lr, latent_dim=ld)
 
 if __name__ == "__main__":
     main()
